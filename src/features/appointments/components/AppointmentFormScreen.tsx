@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, BadgeDollarSign, CalendarClock, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheckBig, CircleDollarSign, CircleOff, CircleX, ClipboardCheck, Clock3, Loader2, MessageSquareText, PenSquare, Percent, Play, Plus, Scissors, Search, ShoppingBag, Trash2, UserRound, UsersRound } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, BadgeDollarSign, CalendarClock, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheckBig, CircleDollarSign, CircleOff, CircleX, ClipboardCheck, Clock3, FileText, Loader2, MessageSquareText, PenSquare, Percent, Play, Plus, Scissors, Search, ShoppingBag, Trash2, UserRound, UsersRound } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { formatCurrency, parseCurrencyInput } from "@/src/features/shared/utils/money";
 import { buildDateTimeISOString } from "@/src/features/shared/utils/date";
@@ -755,6 +755,46 @@ export function AppointmentFormScreen({ form, onBack }: AppointmentFormScreenPro
             </ul>
           )}
         </fieldset>
+
+        <section aria-labelledby="cut-record-title" className="relative overflow-hidden rounded-[28px] border border-amber-200/20 bg-[#17140e] p-5 shadow-[0_16px_50px_rgba(0,0,0,0.18)] sm:p-6">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border border-amber-100/10" />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-4 -top-8 h-32 w-32 rounded-full border border-amber-100/10" />
+          <div className="relative grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            <div>
+              <div className="flex items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-200/20 bg-amber-200/10 text-amber-100">
+                  <Scissors className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-amber-200/65">Registro do atendimento</p>
+                  <h2 id="cut-record-title" className="mt-1 text-xl font-semibold tracking-tight text-white">Ficha do corte</h2>
+                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/55">
+                    Registre o estilo escolhido, os detalhes do acabamento e as fotos para consultar depois.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-amber-100/75">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/15 bg-amber-200/[0.06] px-3 py-1.5"><Scissors className="h-3.5 w-3.5" aria-hidden="true" />Tipo de corte</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/15 bg-amber-200/[0.06] px-3 py-1.5"><FileText className="h-3.5 w-3.5" aria-hidden="true" />Detalhes</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/15 bg-amber-200/[0.06] px-3 py-1.5"><Camera className="h-3.5 w-3.5" aria-hidden="true" />Fotos</span>
+              </div>
+            </div>
+            <div className="space-y-2 lg:w-60">
+              <button
+                type="button"
+                onClick={form.handleSaveAndOpenCutDetails}
+                disabled={form.isSavingAppointment}
+                aria-describedby="cut-record-help"
+                className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-amber-100 px-4 py-3 text-sm font-semibold text-[#24180a] transition hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-100 focus-visible:ring-offset-2 focus-visible:ring-offset-[#17140e] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {form.isSavingAppointment ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Camera className="h-4 w-4" aria-hidden="true" />}
+                {form.isSavingAppointment ? "Salvando..." : "Adicionar detalhes"}
+                {!form.isSavingAppointment ? <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" /> : null}
+              </button>
+              <p id="cut-record-help" className="text-center text-[11px] leading-relaxed text-white/40">Salva o agendamento e abre a ficha do corte.</p>
+            </div>
+          </div>
+        </section>
 
         {form.createAppointmentError ? (
           <p className="rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">

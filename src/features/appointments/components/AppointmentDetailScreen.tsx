@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import {
   ArrowRight,
   CalendarClock,
@@ -26,6 +27,7 @@ type AppointmentDetailScreenProps = {
   detailState: ReturnType<typeof useAppointmentDetail>;
   onBack: () => void;
   onEdit?: () => void;
+  onCutDetails?: () => void;
 };
 
 const appointmentStatusOptions: { value: AppointmentStatus; label: string }[] = [
@@ -53,6 +55,7 @@ export function AppointmentDetailScreen({
   detailState,
   onBack,
   onEdit,
+  onCutDetails,
 }: AppointmentDetailScreenProps) {
   const router = useRouter();
   const {
@@ -97,7 +100,7 @@ export function AppointmentDetailScreen({
 
   return (
     <div className="flex flex-col gap-5 pb-24">
-      <header className="flex items-center justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-white/70 transition hover:border-white/40 hover:text-white"
@@ -114,7 +117,17 @@ export function AppointmentDetailScreen({
             {completedAppointmentsCurrentMonth} nesse m{"ê"}s
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-wrap justify-end gap-2 sm:w-auto">
+          {onCutDetails ? (
+            <button
+              type="button"
+              onClick={onCutDetails}
+              disabled={!detail || appointmentDetailLoading}
+              className="inline-flex items-center gap-2 rounded-2xl border border-white/10 px-4 py-2 text-sm font-semibold text-white/80 transition hover:border-white/40 hover:text-white disabled:opacity-60"
+            >
+              Detalhes do corte
+            </button>
+          ) : null}
           {onEdit ? (
             <button
               type="button"
@@ -407,6 +420,26 @@ export function AppointmentDetailScreen({
                 ? detail.observations
                 : "Nenhuma observação registrada."}
             </p>
+          </section>
+
+          <section className="space-y-3 rounded-3xl border border-white/5 bg-[#0b0b0b] p-5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm text-white/60">Corte</p>
+                <p className="text-lg font-semibold">{detail.cut_type_name ?? "Tipo não informado"}</p>
+              </div>
+              {onCutDetails ? <button type="button" onClick={onCutDetails} className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-white/80">Editar detalhes</button> : null}
+            </div>
+            <p className="whitespace-pre-wrap text-sm text-white/75">{detail.cut_details?.trim() || "Nenhum detalhe registrado."}</p>
+            {detail.cut_photos?.length ? (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {detail.cut_photos.map((photo) => (
+                  <a key={photo.id} href={photo.image} target="_blank" rel="noreferrer">
+                    <Image src={photo.image} alt="Foto do corte" width={240} height={160} unoptimized className="h-32 w-full rounded-xl object-cover" />
+                  </a>
+                ))}
+              </div>
+            ) : null}
           </section>
 
           {lastCompletedAppointmentId ? (

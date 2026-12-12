@@ -19,6 +19,12 @@ export type AppointmentService = {
   category_name: string;
 };
 
+export type AppointmentCutPhoto = {
+  id: number;
+  image: string;
+  created_at: string;
+};
+
 export type AppointmentConflict = {
   id: number;
   date_time: string;
@@ -98,6 +104,10 @@ export type AppointmentItem = {
   payment_type: string | null;
   status: string;
   observations: string | null;
+  cut_type?: number | null;
+  cut_type_name?: string | null;
+  cut_details?: string;
+  cut_photos?: AppointmentCutPhoto[];
   professional_name: string | null;
   professional_profile_pic?: string | null;
   client_name: string | null;

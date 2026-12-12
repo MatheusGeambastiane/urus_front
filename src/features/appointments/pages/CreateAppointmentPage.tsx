@@ -12,9 +12,11 @@ export function CreateAppointmentPage() {
   const form = useAppointmentForm({
     accessToken,
     fetchWithAuth,
-    onSuccess: (savedAppointmentId) => {
+    onSuccess: (savedAppointmentId, destination) => {
       if (savedAppointmentId) {
-        router.push(`/dashboard/agenda/${savedAppointmentId}`);
+        router.push(destination === "cut"
+          ? `/dashboard/agenda/${savedAppointmentId}/corte`
+          : `/dashboard/agenda/${savedAppointmentId}`);
         return;
       }
       router.push("/dashboard/agenda");

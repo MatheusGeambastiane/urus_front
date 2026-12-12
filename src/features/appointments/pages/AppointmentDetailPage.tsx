@@ -24,6 +24,7 @@ export function AppointmentDetailPage({ id }: Props) {
         detailState={detailState}
         onBack={() => router.push("/dashboard/agenda")}
         onEdit={() => router.push(`/dashboard/agenda/${id}/editar`)}
+        onCutDetails={() => router.push(`/dashboard/agenda/${id}/corte`)}
       />
     </DashboardShell>
   );

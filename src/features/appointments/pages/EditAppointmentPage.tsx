@@ -19,10 +19,12 @@ export function EditAppointmentPage({ id }: Props) {
     appointmentId: Number.isNaN(numericId) ? null : numericId,
     accessToken,
     fetchWithAuth,
-    onSuccess: (savedAppointmentId) => {
+    onSuccess: (savedAppointmentId, destination) => {
       const targetId = savedAppointmentId ?? numericId;
       if (targetId) {
-        router.push(`/dashboard/agenda/${targetId}`);
+        router.push(destination === "cut"
+          ? `/dashboard/agenda/${targetId}/corte`
+          : `/dashboard/agenda/${targetId}`);
         return;
       }
       router.push("/dashboard/agenda");

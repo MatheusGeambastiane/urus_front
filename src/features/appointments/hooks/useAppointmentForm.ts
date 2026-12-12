@@ -55,7 +55,7 @@ type UseAppointmentFormParams = {
   accessToken: string | null;
   fetchWithAuth: TokenRefreshService["fetchWithAuth"];
   appointmentId?: number | null;
-  onSuccess: (savedAppointmentId?: number) => void;
+  onSuccess: (savedAppointmentId?: number, destination?: "cut") => void;
 };
 
 const DASHBOARD_TIMEZONE_OFFSET = "-03:00";
@@ -94,6 +94,7 @@ export function useAppointmentForm({
   const isEditingExistingAppointment = appointmentId !== null && appointmentId !== undefined;
   const servicePricePrefillRef = useRef(false);
   const originalSalesSnapshotRef = useRef<AddedSaleItem[]>([]);
+  const saveDestinationRef = useRef<"cut" | undefined>(undefined);
 
   const [loadingExistingAppointment, setLoadingExistingAppointment] = useState(false);
   const [loadingExistingAppointmentError, setLoadingExistingAppointmentError] = useState<string | null>(null);
@@ -1512,8 +1513,10 @@ export function useAppointmentForm({
         throw new Error(errorMessage);
       }
 
-      const savedAppointment = (await response.json().catch(() => null)) as AppointmentItem | null;
-      onSuccess(savedAppointment?.id ?? appointmentId ?? undefined);
+      const savedAppointment = (await response.json().catch(() => null)) as AppointmentItem | AppointmentItem[] | null;
+      const savedId = Array.isArray(savedAppointment) ? savedAppointment[0]?.id : savedAppointment?.id;
+      onSuccess(savedId ?? appointmentId ?? undefined, saveDestinationRef.current);
+      saveDestinationRef.current = undefined;
     } catch (err) {
       setCreateAppointmentError(
         err instanceof Error
@@ -1528,6 +1531,12 @@ export function useAppointmentForm({
   };
 
   const handleSubmitAppointment = () => {
+    saveDestinationRef.current = undefined;
+    void submitAppointment(false);
+  };
+
+  const handleSaveAndOpenCutDetails = () => {
+    saveDestinationRef.current = "cut";
     void submitAppointment(false);
   };
 
@@ -1657,6 +1666,7 @@ export function useAppointmentForm({
     setSalePriceInput,
     handleAddSaleProduct,
     handleSubmitAppointment,
+    handleSaveAndOpenCutDetails,
     handleConfirmOverbooking,
     handleCloseAppointmentConflict,
     resetAppointmentForm,
