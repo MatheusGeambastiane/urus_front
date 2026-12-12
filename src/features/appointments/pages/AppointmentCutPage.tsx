@@ -7,6 +7,7 @@ import { DashboardShell } from "@/src/features/dashboard/components/DashboardShe
 import { useAuth } from "@/src/features/shared/hooks/useAuth";
 import { getApiErrorMessage } from "@/src/features/shared/utils/api-errors";
 import { appointmentsEndpointBase } from "@/src/features/appointments/services/endpoints";
+import { prepareCutPhoto } from "@/src/features/appointments/utils/prepareCutPhoto";
 import { env } from "@/lib/env";
 
 type CutType = { id: number; name: string };
@@ -121,15 +122,16 @@ export function AppointmentCutPage({ id }: { id: string }) {
     setSaving(true);
     setError(null);
     try {
+      const preparedPhotos = await Promise.all(newPhotos.map(prepareCutPhoto));
       const response = await fetchWithAuth(cutDetailsEndpoint, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
         body: JSON.stringify({ cut_type: selectedTypeId, cut_details: details }),
       });
       if (!response.ok) throw new Error(getApiErrorMessage(await response.json(), "Não foi possível salvar os detalhes do corte."));
-      if (newPhotos.length) {
+      if (preparedPhotos.length) {
         const body = new FormData();
-        newPhotos.forEach((photo) => body.append("images", photo));
+        preparedPhotos.forEach((photo) => body.append("images", photo));
         const upload = await fetchWithAuth(`${appointmentsEndpointBase}${appointmentId}/cut-photos/`, {
           method: "POST",
           headers: { Authorization: `Bearer ${accessToken}` },
@@ -178,14 +180,14 @@ export function AppointmentCutPage({ id }: { id: string }) {
 
             <section className="space-y-3 rounded-3xl border border-white/10 bg-[#0b0b0b] p-5">
               <label htmlFor="cut-photos" className="block text-sm font-semibold">Fotos do corte</label>
-              <input id="cut-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => setNewPhotos((current) => [...current, ...Array.from(event.target.files ?? [])])} className="block w-full text-sm text-white/70 file:mr-3 file:rounded-xl file:border-0 file:bg-white file:px-4 file:py-2 file:font-semibold file:text-black" />
-              <p className="text-xs text-white/45">JPG, PNG ou WebP, até 5 MB por foto.</p>
+              <input id="cut-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={saving} onChange={(event) => setNewPhotos((current) => [...current, ...Array.from(event.target.files ?? [])])} className="block w-full text-sm text-white/70 file:mr-3 file:rounded-xl file:border-0 file:bg-white file:px-4 file:py-2 file:font-semibold file:text-black disabled:opacity-50" />
+              <p className="text-xs text-white/45">JPG, PNG ou WebP. Fotos acima de 5 MB ou 20 megapixels são otimizadas no navegador antes do envio.</p>
               {newPhotos.map((photo, index) => <div key={`${photo.name}-${index}`} className="flex items-center gap-3 rounded-xl bg-white/[0.05] px-3 py-2 text-sm"><span className="min-w-0 flex-1 truncate">{photo.name}</span><button type="button" onClick={() => setNewPhotos((current) => current.filter((_, position) => position !== index))} className="text-red-300">Remover</button></div>)}
               {photos.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{photos.map((photo) => <div key={photo.id} className="rounded-2xl bg-white/[0.05] p-2"><a href={photo.image} target="_blank" rel="noreferrer" className="block"><Image src={photo.image} alt={`Foto do corte ${photo.id}`} width={240} height={160} unoptimized className="h-32 w-full rounded-xl object-cover" /></a><button type="button" onClick={() => void deletePhoto(photo.id)} disabled={deletingPhotoId === photo.id} className="mt-2 text-xs text-red-300 disabled:opacity-50">Remover foto</button></div>)}</div> : null}
             </section>
 
             {error ? <p role="alert" className="rounded-2xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</p> : null}
-            <button type="button" onClick={() => void save()} disabled={saving || addingType} className="w-full rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-black disabled:opacity-50">{saving ? "Salvando..." : "Salvar detalhes do corte"}</button>
+            <button type="button" onClick={() => void save()} disabled={saving || addingType} className="w-full rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-black disabled:opacity-50">{saving ? "Preparando fotos e salvando..." : "Salvar detalhes do corte"}</button>
           </div>
         )}
       </main>
