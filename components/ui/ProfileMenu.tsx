@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { createPortal } from "react-dom";
-import { BarChart3, FileText, LogOut, Target, UserRound, UserCircle2 } from "lucide-react";
+import { BarChart3, Check, FileText, LogOut, Moon, Sun, Target, UserRound, UserCircle2 } from "lucide-react";
+import { useTheme } from "@/components/providers/theme-provider";
 
 type ProfileMenuProps = {
   profilePicUrl: string | null;
@@ -17,6 +18,7 @@ type ProfileMenuProps = {
 
 export function ProfileMenu({ profilePicUrl, onLogout, myProfileHref, analyticsHref, goalsHref, documentsHref }: ProfileMenuProps) {
   const router = useRouter();
+  const { theme, setTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuPosition, setMenuPosition] = useState<{ top: number; right: number } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -116,7 +118,7 @@ export function ProfileMenu({ profilePicUrl, onLogout, myProfileHref, analyticsH
           <div
             ref={menuPanelRef}
             role="menu"
-            className="fixed z-[9999] w-48 rounded-2xl border border-white/10 bg-[#111] p-2 shadow-[0_20px_60px_rgba(0,0,0,0.65)]"
+            className="profile-theme-menu fixed z-[9999] w-48 rounded-2xl border border-white/10 bg-[#111] p-2 shadow-[0_20px_60px_rgba(0,0,0,0.65)]"
             style={menuPosition}
           >
           {myProfileHref ? (
@@ -175,6 +177,26 @@ export function ProfileMenu({ profilePicUrl, onLogout, myProfileHref, analyticsH
               Documentos
             </button>
           ) : null}
+          <div className="my-1 border-t border-white/10 pt-2" role="group" aria-label="Tema">
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">Tema</p>
+            {(["light", "dark"] as const).map((option) => {
+              const Icon = option === "light" ? Sun : Moon;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={theme === option}
+                  onClick={() => setTheme(option)}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-white/80 hover:bg-white/10"
+                >
+                  <Icon className="h-4 w-4" />
+                  {option === "light" ? "Claro" : "Escuro"}
+                  {theme === option ? <Check className="ml-auto h-4 w-4" /> : null}
+                </button>
+              );
+            })}
+          </div>
           <button
             type="button"
             onClick={() => {

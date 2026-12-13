@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 /* Keep tablet navigation in portrait and landscape, including large iPads. */
@@ -15,17 +15,236 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html[data-theme="light"] {
+  --background: #f6f5f1;
+  --foreground: #20201e;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Dashboard utilities were authored for dark surfaces. Remap their neutral
+   colors within the authenticated dashboard while keeping accent colors. */
+html[data-theme="light"] .dashboard-theme,
+html[data-theme="light"] .profile-theme-menu {
+  --color-white: #242824;
+  --color-black: #ffffff;
+  color-scheme: light;
+}
+
+html[data-theme="light"] .dashboard-theme {
+  background-color: #f6f5f1;
+}
+
+html[data-theme="light"] .dashboard-theme .shadow-card {
+  box-shadow: 0 14px 36px rgb(41 38 29 / 10%);
+}
+
+html[data-theme="light"] .dashboard-theme [class*="[color-scheme:dark]"] {
+  color-scheme: light;
+}
+
+html[data-theme="light"] .dashboard-theme :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  border-color: #829085;
+}
+
+html[data-theme="light"] .dashboard-theme :is(input, textarea)::placeholder {
+  color: #525e55;
+  opacity: 1;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="bg-[#050505"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#080807"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#090909"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#0a0a0a"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#0b0b0b"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#0b0c0b"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#0d0d0d"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#0f0f0f"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#0f1724"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#101110"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#11110f"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#111111"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#111]"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#141414"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#151515"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#17140e"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#171715"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#191c18"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#1a1c19"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#1b1b1b"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#24261f"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[#252724"] {
+  background-color: #ffffff;
+}
+
+html[data-theme="light"] .dashboard-theme [class~="bg-neutral-900"],
+html[data-theme="light"] .dashboard-theme [class~="bg-neutral-900/50"],
+html[data-theme="light"] .dashboard-theme [class~="bg-neutral-800"] {
+  background-color: #eeefec;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="bg-[linear-gradient"],
+html[data-theme="light"] .dashboard-theme [class*="bg-[radial-gradient"] {
+  background-image: linear-gradient(145deg, #ffffff, #f0eee8);
+}
+
+html[data-theme="light"] .dashboard-theme aside[class*="bg-[radial-gradient"],
+html[data-theme="light"] .dashboard-theme nav > div[class*="bg-[linear-gradient"] {
+  background-image: linear-gradient(165deg, #ffffff, #eae8e1);
+  box-shadow: 0 14px 40px rgb(41 38 29 / 12%);
+}
+
+html[data-theme="light"] .dashboard-theme [class*="text-[#e5e7eb"],
+html[data-theme="light"] .dashboard-theme [class*="text-[#f4f4f5"],
+html[data-theme="light"] .dashboard-theme [class*="text-stone-100"],
+html[data-theme="light"] .dashboard-theme [class*="text-stone-300"],
+html[data-theme="light"] .dashboard-theme [class*="text-zinc-50"],
+html[data-theme="light"] .dashboard-theme [class*="text-zinc-100"],
+html[data-theme="light"] .dashboard-theme [class*="text-zinc-200"] {
+  color: #343b37;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="text-neutral-400"],
+html[data-theme="light"] .dashboard-theme [class*="text-neutral-500"],
+html[data-theme="light"] .dashboard-theme [class*="text-stone-400"],
+html[data-theme="light"] .dashboard-theme [class*="text-stone-500"],
+html[data-theme="light"] .dashboard-theme [class*="text-zinc-300"],
+html[data-theme="light"] .dashboard-theme [class*="text-zinc-400"],
+html[data-theme="light"] .dashboard-theme [class*="text-zinc-500"] {
+  color: #4b5550;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="text-emerald-100"],
+html[data-theme="light"] .dashboard-theme [class*="text-emerald-50"],
+html[data-theme="light"] .dashboard-theme [class*="text-emerald-200"],
+html[data-theme="light"] .dashboard-theme [class*="text-emerald-300"],
+html[data-theme="light"] .dashboard-theme [class*="text-emerald-400"],
+html[data-theme="light"] .dashboard-theme [class*="text-green-200"],
+html[data-theme="light"] .dashboard-theme [class*="text-green-300"] {
+  color: #116345;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="text-rose-100"],
+html[data-theme="light"] .dashboard-theme [class*="text-rose-50"],
+html[data-theme="light"] .dashboard-theme [class*="text-rose-200"],
+html[data-theme="light"] .dashboard-theme [class*="text-rose-300"],
+html[data-theme="light"] .dashboard-theme [class*="text-rose-400"],
+html[data-theme="light"] .dashboard-theme [class*="text-red-100"],
+html[data-theme="light"] .dashboard-theme [class*="text-red-200"],
+html[data-theme="light"] .dashboard-theme [class*="text-red-300"] {
+  color: #a12d49;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="text-orange-50"],
+html[data-theme="light"] .dashboard-theme [class*="text-orange-100"],
+html[data-theme="light"] .dashboard-theme [class*="text-orange-200"],
+html[data-theme="light"] .dashboard-theme [class*="text-amber-50"],
+html[data-theme="light"] .dashboard-theme [class*="text-amber-100"],
+html[data-theme="light"] .dashboard-theme [class*="text-amber-200"],
+html[data-theme="light"] .dashboard-theme [class*="text-amber-300"],
+html[data-theme="light"] .dashboard-theme [class*="text-yellow-200"] {
+  color: #8b4a19;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="text-sky-50"],
+html[data-theme="light"] .dashboard-theme [class*="text-sky-100"],
+html[data-theme="light"] .dashboard-theme [class*="text-sky-200"],
+html[data-theme="light"] .dashboard-theme [class*="text-sky-300"],
+html[data-theme="light"] .dashboard-theme [class*="text-cyan-200"],
+html[data-theme="light"] .dashboard-theme [class*="text-violet-200"],
+html[data-theme="light"] .dashboard-theme [class*="text-blue-200"],
+html[data-theme="light"] .dashboard-theme [class*="text-blue-300"] {
+  color: #185587;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="text-violet-200"] {
+  color: #694184;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="text-[#ead39e"],
+html[data-theme="light"] .dashboard-theme [class*="text-[#d8b873"],
+html[data-theme="light"] .dashboard-theme [class*="text-[#ddd3bd"],
+html[data-theme="light"] .dashboard-theme [class*="text-[#e6ca8c"],
+html[data-theme="light"] .dashboard-theme [class*="text-[#eee6d5"],
+html[data-theme="light"] .dashboard-theme [class*="text-[#d4c7ac"],
+html[data-theme="light"] .dashboard-theme [class*="text-[#c8ba9a"] {
+  color: #785b25;
+}
+
+html[data-theme="light"] .dashboard-theme .recharts-legend-item-text {
+  color: #45524b !important;
+}
+
+html[data-theme="light"] .dashboard-theme .recharts-cartesian-axis-tick-value {
+  fill: #4b5550 !important;
+}
+
+html[data-theme="light"] .dashboard-theme .recharts-default-tooltip {
+  background: #ffffff !important;
+  border-color: #d9ded7 !important;
+  color: #27332b !important;
+  box-shadow: 0 12px 30px rgb(41 38 29 / 12%);
+}
+
+html[data-theme="light"] .dashboard-theme .recharts-default-tooltip .recharts-tooltip-label,
+html[data-theme="light"] .dashboard-theme .recharts-default-tooltip .recharts-tooltip-item {
+  color: #27332b !important;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="text-white/"] {
+  color: #515b55;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="text-white/8"],
+html[data-theme="light"] .dashboard-theme [class*="text-white/9"] {
+  color: #303a34;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="border-[#e5e7eb"],
+html[data-theme="light"] .dashboard-theme [class*="border-white/"] {
+  border-color: rgb(40 49 42 / 16%);
+}
+
+html[data-theme="light"] .dashboard-theme [class~="bg-[#e5e7eb]"],
+html[data-theme="light"] .dashboard-theme [class~="bg-[#f4f4f5]"],
+html[data-theme="light"] .dashboard-theme [class~="lg:bg-[#e5e7eb]"],
+html[data-theme="light"] .dashboard-theme [class~="lg:bg-[#f4f4f5]"] {
+  background-color: #27332b;
+}
+
+html[data-theme="light"] .dashboard-theme [class*="text-[#0a0a0a"] {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .dashboard-theme .brand-sheen {
+  background-image: linear-gradient(110deg, #192a20, #3e5444 50%, #192a20);
+}
+
+html[data-theme="light"] .dashboard-theme img[src*="urus_logo_nobg_branca"] {
+  filter: brightness(0) saturate(100%) opacity(.82);
+}
+
+html[data-theme="light"] .profile-theme-menu {
+  background-color: #ffffff;
+  border-color: rgb(40 49 42 / 16%);
+  box-shadow: 0 20px 60px rgb(41 38 29 / 17%);
+}
+
+html[data-theme="light"] .profile-theme-menu [class*="text-white/"] {
+  color: #475149;
+}
+
+html[data-theme="light"] .profile-theme-menu [class*="border-white/"] {
+  border-color: rgb(40 49 42 / 14%);
 }
 .shadow-card {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);

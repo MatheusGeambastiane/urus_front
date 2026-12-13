@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { BarChart3, Calendar, FileText, Home, Scissors, ShoppingBag, Sparkles, Users, Wallet } from "lucide-react";
 
 import { ProfileMenu } from "@/components/ui/ProfileMenu";
+import { useTheme } from "@/components/providers/theme-provider";
 import { dashboardTabRoutes, type DashboardTab } from "@/components/dashboard/dashboard-tabs";
 
 type DashboardShellProps = {
@@ -18,7 +19,9 @@ type DashboardShellProps = {
 };
 
 function UrinhoIcon({ isActive = false }: { isActive?: boolean }) {
-  return <Image src={isActive ? "/urinho preto.png" : "/urinho.png"} alt="" width={28} height={28} className="h-7 w-7 object-contain" />;
+  const { theme } = useTheme();
+  const useBlackIcon = theme === "light" ? !isActive : isActive;
+  return <Image src={useBlackIcon ? "/urinho preto.png" : "/urinho.png"} alt="" width={28} height={28} className="h-7 w-7 object-contain" />;
 }
 
 const bottomNavItems: Array<{ key: DashboardTab; label: string; icon: ComponentType<{ className?: string; strokeWidth?: number; isActive?: boolean }> }> = [
@@ -61,7 +64,7 @@ export function DashboardShell({
   };
 
   return (
-    <div className={`relative min-h-screen bg-[#050505] text-white ${desktopVariant === "luxury" ? "desktop:bg-[#080807]" : ""}`}>
+    <div className={`dashboard-theme relative min-h-screen bg-[#050505] text-white ${desktopVariant === "luxury" ? "desktop:bg-[#080807]" : ""}`}>
       <aside className="fixed inset-y-0 left-0 z-50 hidden w-72 overflow-hidden border-r border-[#e5e7eb]/15 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.1),transparent_28%),linear-gradient(180deg,rgba(13,13,11,0.98),rgba(6,6,6,0.99))] px-5 py-6 shadow-[22px_0_70px_rgba(0,0,0,0.2)] backdrop-blur-xl [font-family:var(--font-dashboard-body)] desktop:flex desktop:flex-col">
         <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#e5e7eb]/70 to-transparent" />
 

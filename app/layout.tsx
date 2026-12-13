@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import "./globals.css";
 import { authOptions } from "@/lib/auth-options";
 import { AuthSessionProvider } from "@/components/providers/session-provider";
+import { ThemeProvider } from "@/components/providers/theme-provider";
 import { PwaRegister } from "@/components/providers/pwa-register";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -47,14 +48,26 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await getServerSession(authOptions);
+  const themeKey = session?.user?.id
+    ? JSON.stringify(`urus-theme:${session.user.id}`).replaceAll("<", "\\u003c")
+    : null;
 
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        {themeKey ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `try{document.documentElement.dataset.theme=localStorage.getItem(${themeKey})==="light"?"light":"dark"}catch{document.documentElement.dataset.theme="dark"}`,
+            }}
+          />
+        ) : null}
+      </head>
       <body
         className={`${dashboardDisplay.variable} ${dashboardBody.variable} antialiased`}
         suppressHydrationWarning
       >
-        <AuthSessionProvider session={session}>{children}</AuthSessionProvider>
+        <AuthSessionProvider session={session}><ThemeProvider>{children}</ThemeProvider></AuthSessionProvider>
         <PwaRegister />
         <SpeedInsights />
       </body>

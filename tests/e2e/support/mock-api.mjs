@@ -27,7 +27,7 @@ const professional = {
   name: "Profissional Teste",
 };
 
-const service = { id: 30, name: "Corte E2E", price: "50.00", category: 1, category_name: "Cabelo" };
+const service = { id: 30, name: "Corte E2E", price: "50.00", category: 1, category_name: "Cabelo", duration: "00:30:00", service_photo: null, is_active: true };
 const product = {
   id: 40,
   name: "Pomada E2E",
@@ -234,7 +234,40 @@ const server = createServer(async (request, response) => {
   }
 
   if (url.pathname === "/dashboard/services/simple-list/") return send(request, response, 200, [service]);
+  if (url.pathname === "/dashboard/service-categories/simple-list/") return send(request, response, 200, [{ id: 1, name: "Cabelo" }]);
+  if (url.pathname === "/dashboard/services/" && request.method === "GET") return send(request, response, 200, paginated([service]));
+  if (url.pathname === "/dashboard/services/30/" && request.method === "GET") return send(request, response, 200, service);
   if (url.pathname === "/dashboard/professional-profiles/simple-list/") return send(request, response, 200, [professional]);
+
+  if (url.pathname === "/dashboard/goals/overview/") {
+    const actual = { services: "650.00", sales: "120.00", total_revenue: "770.00" };
+    const historical_mix = { months: 3, services_percent: "84", sales_percent: "16", confidence: "high" };
+    return send(request, response, 200, {
+      viewer_role: "admin",
+      period: { type: "monthly", value: "2026-12", start_date: "2026-12-01", end_date: "2026-12-31", history_start_date: "2026-09-01", history_end_date: "2026-11-30" },
+      institution: { actual, historical_mix, revenue_goal: null },
+      professionals: [{ professional: { id: 20, user_id: 2, name: "Profissional Teste", commission: 40, professional_type: "barbeiro" }, actual, historical_mix, revenue_goal: null, repass_goal: null }],
+    });
+  }
+  if (url.pathname === "/dashboard/documents/") {
+    return send(request, response, 200, paginated([{
+      id: 1, file: "https://example.com/document.pdf", name: "Contrato E2E", comment: "", file_size: 1024,
+      file_type: "pdf", category: "contract", category_display: "Contrato", created_at: "2026-12-01T10:00:00-03:00", created_by_name: "Admin E2E",
+    }]));
+  }
+  if (url.pathname === "/dashboard/documents/choices/") return send(request, response, 200, { categories: [{ value: "contract", label: "Contrato" }], file_types: ["pdf"] });
+  if (url.pathname === "/dashboard/assistant/chats/") return send(request, response, 200, paginated([]));
+  if (url.pathname === "/dashboard/analytics/accesses/") {
+    return send(request, response, 200, {
+      period: { start: "2026-12-01", end: "2026-12-12" },
+      totals: { accesses: 18, accesses_with_appointment: 4, accesses_with_errors: 1, errors: 1 },
+      utm_origins: [{ origin: "Direto", count: 18 }], error_kinds: [],
+      by_day: [{ date: "2026-12-12", accesses: 18, appointments: 4, errors: 1 }],
+      by_day_hour: [{ date: "2026-12-12", hour: 14, accesses: 6 }],
+      funnel: [{ event_type: "authenticated", label: "Autenticaram", count: 8, conversion_from_previous: 44, dropoff_from_previous: 10 }],
+      page_accesses: [{ event_type: "home_view", path: "/", accesses: 18, unique_visits: 15 }],
+    });
+  }
 
   if (url.pathname === "/dashboard/professional-intervals/active/" && request.method === "GET") {
     return send(request, response, 200, paginated(professionalInterval ? [professionalInterval] : []));
@@ -348,6 +381,21 @@ const server = createServer(async (request, response) => {
       top_products_by_revenue: [productRow],
       top_products_by_profit: [productRow],
       products: [productRow],
+    });
+  }
+
+  if (url.pathname === "/dashboard/summary/financial-dashboard/") {
+    return send(request, response, 200, {
+      period: { mode: "month", month: "2026-12", start_date: "2026-12-01", end_date: "2026-12-31" },
+      summary: {
+        total_revenue: "1234.50", net_revenue: "1200.00", service_revenue: "850.00", service_net_revenue: "830.00",
+        product_revenue: "384.50", product_net_revenue: "370.00", payment_fees: "34.50", operating_cost: "180.00",
+        total_cost: "214.50", service_profit: "650.00", product_profit: "290.00", total_profit: "940.00", profit_margin: "76.1",
+      },
+      costs: { bills: "180.00", service_repasses: "0", product_repasses: "0", tips: "0", allowances: "0", payment_fees: "34.50" },
+      payment_methods: [{ payment_method: "pix", label: "Pix", rate: "0", gross_revenue: "1234.50", fee_amount: "0", net_revenue: "1234.50" }],
+      monthly_breakdown: [{ month: "2026-12", revenue: "1234.50", profit: "940.00", costs: "214.50", service_revenue: "850.00", product_revenue: "384.50" }],
+      professionals: [{ professional_id: 20, name: "Profissional Teste", service_revenue: "850.00", product_revenue: "384.50", total_revenue: "1234.50", service_net_revenue: "830.00", product_net_revenue: "370.00", net_revenue: "1200.00", payment_fees: "34.50", repasses: "0", allowance: "0", contribution_profit: "940.00" }],
     });
   }
 
