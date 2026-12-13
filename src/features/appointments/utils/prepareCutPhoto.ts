@@ -13,20 +13,32 @@ const canvasToJpeg = (canvas: HTMLCanvasElement, quality: number) =>
   });
 
 export async function prepareCutPhoto(file: File): Promise<File> {
-  if (!/\.(jpe?g|png|webp)$/i.test(file.name) ||
-      !["image/jpeg", "image/jpg", "image/png", "image/webp", ""].includes(file.type)) {
-    throw new Error(`${file.name}: selecione uma foto JPG, PNG ou WebP.`);
+  const isHeic = /\.(heic|heif)$/i.test(file.name);
+  if (!/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name) ||
+      (!isHeic && !["image/jpeg", "image/jpg", "image/png", "image/webp", ""].includes(file.type))) {
+    throw new Error(`${file.name}: selecione uma foto JPG, PNG, WebP ou HEIC.`);
   }
 
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file);
   } catch {
+    if (isHeic) {
+      try {
+        const { heicTo } = await import("heic-to");
+        const jpeg = await heicTo({ blob: file, type: "image/jpeg", quality: 0.92 });
+        const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+        return prepareCutPhoto(new File([jpeg], name, { type: "image/jpeg", lastModified: file.lastModified }));
+      } catch {
+        // A API também aceita HEIC e o converte, caso o navegador não consiga abrir o arquivo.
+        return file;
+      }
+    }
     throw new Error(`${file.name}: não foi possível abrir a imagem.`);
   }
 
   try {
-    if (file.size <= MAX_UPLOAD_BYTES && bitmap.width * bitmap.height <= MAX_IMAGE_PIXELS) {
+    if (!isHeic && file.size <= MAX_UPLOAD_BYTES && bitmap.width * bitmap.height <= MAX_IMAGE_PIXELS) {
       return file;
     }
 
