@@ -38,6 +38,7 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         NEXT_DIST_DIR: ".next-e2e",
+        TZ: "America/Bahia",
         NEXT_PUBLIC_API_URL: `http://127.0.0.1:${apiPort}`,
         NEXTAUTH_URL: `http://127.0.0.1:${appPort}`,
         NEXTAUTH_SECRET: "e2e-only-secret-not-used-outside-tests",

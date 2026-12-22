@@ -71,7 +71,8 @@ test.describe("Assistente", () => {
     await page.getByRole("button", { name: "Confirmar", exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath("assistant-chat.png"), fullPage: true });
     await page.reload();
-    await page.getByRole("button", { name: "Nova conversa", exact: true }).last().click();
+    await page.getByRole("complementary", { name: "Conversas" })
+      .getByRole("navigation").getByRole("button", { name: "Nova conversa", exact: true }).click();
     await expect(page.getByRole("button", { name: "Confirmar", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Confirmar", exact: true }).click();
     await expect(page.getByText("Operação concluída. Registro #42.")).toBeVisible();
