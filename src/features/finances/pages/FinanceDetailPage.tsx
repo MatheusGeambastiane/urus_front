@@ -8,7 +8,7 @@ import { useBills } from "@/src/features/finances/hooks/useBills";
 import { BillDetailPanel } from "@/src/features/finances/components/BillDetailPanel";
 import { BillPaymentModal } from "@/src/features/finances/components/BillPaymentModal";
 import { DeleteBillModal } from "@/src/features/finances/components/DeleteBillModal";
-import { formatMonthParam } from "@/src/features/finances/utils/finances";
+import { formatMonthParam, todayInSalvador } from "@/src/features/finances/utils/finances";
 import { formatMoneyFromDecimalString, parseCurrencyInput } from "@/src/features/shared/utils/money";
 import type { BillDetail } from "@/src/features/bills/types";
 
@@ -37,6 +37,7 @@ export function FinanceDetailPage({ id }: { id: string }) {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
   const [paymentForm, setPaymentForm] = useState({
+    date_of_transaction: "",
     price: "",
     transaction_payment: "pix",
     money_resource: "barbearia",
@@ -128,6 +129,7 @@ export function FinanceDetailPage({ id }: { id: string }) {
     }
 
     setPaymentForm({
+      date_of_transaction: todayInSalvador(),
       price: "",
       transaction_payment: "pix",
       money_resource: "barbearia",
@@ -151,12 +153,7 @@ export function FinanceDetailPage({ id }: { id: string }) {
         price: parseCurrencyInput(paymentForm.price).toFixed(2),
       });
       setDetail(updated);
-      setPaymentForm({
-        price: "",
-        transaction_payment: "pix",
-        money_resource: "barbearia",
-        payment_proof: null,
-      });
+      setEditing((previous) => ({ ...previous, is_paid: updated.is_paid }));
       handleClosePayment();
     } catch (err) {
       setPaymentError(err instanceof Error ? err.message : "Erro ao registrar pagamento.");

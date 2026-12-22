@@ -209,7 +209,7 @@ export function BillDetailPanel({
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="font-semibold text-white">{transaction.type === "payment" ? "Pagamento" : transaction.type}</p>
-                    <p className="text-xs text-white/60">{new Date(transaction.date_of_transaction).toLocaleDateString("pt-BR")}</p>
+                    <p className="text-xs text-white/60">{formatIsoToDisplay(transaction.date_of_transaction)}</p>
                   </div>
                   <p className="text-lg font-semibold text-white">{formatCurrency(transaction.price)}</p>
                 </div>

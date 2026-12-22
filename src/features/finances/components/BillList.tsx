@@ -1,5 +1,6 @@
 "use client";
 
+import { formatIsoToDisplay } from "@/src/features/shared/utils/date";
 import { Check, X } from "lucide-react";
 import type { BillItem } from "@/src/features/bills/types";
 import { getBillTypeDefinition } from "@/src/features/finances/utils/finances";
@@ -19,7 +20,7 @@ export function BillList({ bills, showAll, onToggleShowAll, onBillClick }: BillL
       <ul className="space-y-3">
         {(showAll ? bills : bills.slice(0, 6)).map((bill) => {
           const dueDate = bill.date_of_payment
-            ? new Date(bill.date_of_payment).toLocaleDateString("pt-BR")
+            ? formatIsoToDisplay(bill.date_of_payment)
             : "--/--/----";
           const { label, icon: BillTypeIcon } = getBillTypeDefinition(bill.bill_type);
 

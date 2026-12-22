@@ -134,3 +134,6 @@ export const getPaymentTypeLabel = (value: PaymentType | "dinheiro" | null | und
   }
   return paymentTypeOptions.find((option) => option.value === value)?.label ?? value;
 };
+
+export const todayInSalvador = () =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Bahia" }).format(new Date());

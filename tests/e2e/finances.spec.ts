@@ -7,6 +7,46 @@ test.describe("Financeiro", () => {
     await login(page);
   });
 
+  test("preserva o vencimento e envia o dia escolhido no pagamento de conta", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-23T01:30:00Z"));
+    const bill = {
+      id: 43, name: "Conta teste", type: "fixed", bill_type: "creditcard",
+      date_of_payment: "2026-12-07", value: "120.00", is_paid: false,
+      transactions: [] as { id: number; price: string; type: string; date_of_transaction: string }[],
+    };
+    await page.route("**/dashboard/bills/?*", route => route.fulfill({ json: [bill] }));
+    await page.route("**/dashboard/bills/43/", route => route.fulfill({ json: bill }));
+    const payments: string[] = [];
+    await page.route("**/dashboard/transactions/", async route => {
+      const body = route.request().postData() ?? "";
+      payments.push(body);
+      const date = body.match(/name="date_of_transaction"\r\n\r\n([\d-]+)/)?.[1] ?? "";
+      bill.is_paid = true;
+      bill.transactions.push({ id: 1, price: "120.00", type: "payment", date_of_transaction: date });
+      await route.fulfill({ status: 201, json: bill.transactions[0] });
+    });
+    await page.goto("/dashboard/financeiro");
+    await page.getByText("Vencimento: 07/12/2026").click();
+    await page.getByRole("button", { name: "Adicionar pagamento" }).click();
+    const date = page.getByLabel("Data do pagamento");
+    await expect(date).toHaveValue("2026-12-22");
+    await expect(date).toHaveAttribute("max", "2026-12-22");
+    await page.getByLabel("Valor", { exact: false }).filter({ visible: true }).last().fill("12000");
+    const save = page.locator("form").filter({ has: date }).getByRole("button", { name: "Salvar" });
+    await date.fill("2026-12-23");
+    await save.click();
+    await expect(date).toBeVisible();
+    expect(payments).toHaveLength(0);
+    await date.fill("2026-12-05");
+    await save.click();
+    await expect(page.getByText("05/12/2026", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Conta paga")).toBeChecked();
+    await expect(page.locator('input[type="date"]')).toHaveValue("2026-12-07");
+    expect(payments).toHaveLength(1);
+    expect(payments[0]).toContain('name="transaction_payment"\r\n\r\npix');
+    expect(payments[0]).toContain('name="money_resource"\r\n\r\nbarbearia');
+  });
+
   test("aplica filtro mensal e atualiza indicadores e comparativos", async ({ page, request }) => {
     await page.clock.setFixedTime(new Date("2026-10-20T12:00:00-03:00"));
     await page.goto("/dashboard/financeiro");

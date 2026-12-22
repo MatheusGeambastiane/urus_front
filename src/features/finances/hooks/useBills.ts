@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { billsEndpointBase } from "@/src/features/finances/services/endpoints";
 import type { BillDetail, BillItem } from "@/src/features/bills/types";
 import { transactionsEndpointBase } from "@/src/features/products/services/endpoints";
-import { formatDateParam } from "@/src/features/shared/utils/date";
 
 type FetchWithAuth = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
@@ -25,6 +24,7 @@ type BillInput = {
 };
 
 type BillPaymentInput = {
+  date_of_transaction: string;
   price: string;
   transaction_payment: string;
   money_resource: string;
@@ -196,7 +196,7 @@ export function useBills({ accessToken, fetchWithAuth, month }: UseBillsParams) 
     const formData = new FormData();
     formData.append("type", "payment");
     formData.append("price", payload.price);
-    formData.append("date_of_transaction", formatDateParam(new Date()));
+    formData.append("date_of_transaction", payload.date_of_transaction);
     formData.append("transaction_payment", payload.transaction_payment);
     formData.append("money_resource", payload.money_resource);
     formData.append("bill", String(billId));
@@ -215,7 +215,7 @@ export function useBills({ accessToken, fetchWithAuth, month }: UseBillsParams) 
 
     if (!response.ok) {
       const data = await response.json().catch(() => null);
-      throw new Error(data?.detail ?? "Não foi possível registrar o pagamento.");
+      throw new Error(data?.date_of_transaction?.[0] ?? data?.detail ?? "Não foi possível registrar o pagamento.");
     }
 
     return fetchDetail(billId, true);
