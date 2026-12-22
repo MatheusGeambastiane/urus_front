@@ -8,6 +8,7 @@ test.describe("Financeiro", () => {
   });
 
   test("aplica filtro mensal e atualiza indicadores e comparativos", async ({ page, request }) => {
+    await page.clock.setFixedTime(new Date("2026-10-20T12:00:00-03:00"));
     await page.goto("/dashboard/financeiro");
     await expect(page.getByText("Panorama do mês")).toBeVisible();
     await expect(page.getByText("vs mesmo período anterior")).toBeVisible();

@@ -5,6 +5,7 @@ test.describe("Comparação média da Home", () => {
   test.beforeEach(async ({ page, request }) => {
     await resetMockApi(request);
     await login(page);
+    await page.clock.setFixedTime(new Date("2026-10-20T12:00:00-03:00"));
     await page.goto("/dashboard/home");
   });
 

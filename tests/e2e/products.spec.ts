@@ -36,7 +36,7 @@ test.describe("Produtos, estoque e vendas", () => {
     await page.getByRole("button", { name: "Buscar produto" }).click();
     await page.getByRole("button", { name: /Pomada E2E/ }).click();
     await page.getByRole("button", { name: "Pix" }).click();
-    await page.getByRole("button", { name: /Escolha o vendedor/ }).click();
+    await page.getByRole("button", { name: /Sem vendedor/ }).click();
     await page.getByRole("button", { name: "Profissional Teste" }).click();
     await page.getByLabel("Quantidade").fill("2");
     await page.getByRole("button", { name: "Adicionar venda" }).click();

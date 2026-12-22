@@ -37,7 +37,8 @@ test.describe("Usuários", () => {
   });
 
   test("altera as informações de um usuário", async ({ page, request }) => {
-    await page.goto("/dashboard/usuarios/10");
+    // A atualização inicial da sessão recarrega o perfil e encerra a edição.
+    await page.goto("/dashboard/usuarios/10", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { name: "Perfil do usuário" })).toBeVisible();
     await page.getByRole("button", { name: "Editar", exact: true }).click();
     await page.getByLabel("Primeiro nome").fill("Cliente Editado");
