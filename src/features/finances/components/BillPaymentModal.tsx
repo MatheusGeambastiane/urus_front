@@ -1,12 +1,13 @@
 "use client";
 
 import { Modal } from "@/components/ui/Modal";
-import { moneyResourceOptions, paymentTypeOptions } from "@/src/features/finances/utils/finances";
+import { moneyResourceOptions, paymentTypeOptions, todayInSalvador } from "@/src/features/finances/utils/finances";
 import { formatCurrency, formatMoneyInputValue } from "@/src/features/shared/utils/money";
 
 type BillPaymentModalProps = {
   open: boolean;
   form: {
+    date_of_transaction: string;
     price: string;
     transaction_payment: string;
     money_resource: string;
@@ -17,7 +18,7 @@ type BillPaymentModalProps = {
   submitting: boolean;
   onClose: () => void;
   onSubmit: () => void;
-  onChange: (field: "price" | "transaction_payment" | "money_resource" | "payment_proof", value: string | File | null) => void;
+  onChange: (field: "date_of_transaction" | "price" | "transaction_payment" | "money_resource" | "payment_proof", value: string | File | null) => void;
 };
 
 export function BillPaymentModal({
@@ -32,7 +33,21 @@ export function BillPaymentModal({
 }: BillPaymentModalProps) {
   return (
     <Modal open={open} onClose={onClose} title="Registrar pagamento" subtitle="Conta">
-      <div className="space-y-4">
+      <form className="space-y-4" onSubmit={(event) => {
+        event.preventDefault();
+        if (!submitting) onSubmit();
+      }}>
+        <label className="block">
+          <span className="mb-1 block text-sm text-white/60">Data do pagamento</span>
+          <input
+            type="date"
+            required
+            max={todayInSalvador()}
+            value={form.date_of_transaction}
+            onChange={(event) => onChange("date_of_transaction", event.target.value)}
+            className="h-11 w-full rounded-2xl border border-white/10 bg-transparent px-4 text-sm outline-none focus:border-white/40"
+          />
+        </label>
         <label className="block">
           <span className="mb-1 block text-sm text-white/60">Valor</span>
           <input
@@ -83,11 +98,11 @@ export function BillPaymentModal({
         {error ? <p className="text-sm text-red-300">{error}</p> : null}
         <div className="flex justify-end gap-3">
           <button type="button" onClick={onClose} className="rounded-2xl border border-white/10 px-4 py-2 text-sm text-white/70">Cancelar</button>
-          <button type="button" onClick={onSubmit} disabled={submitting} className="rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-60">
+          <button type="submit" disabled={submitting} className="rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-60">
             {submitting ? "Salvando..." : "Salvar"}
           </button>
         </div>
-      </div>
+      </form>
     </Modal>
   );
 }
