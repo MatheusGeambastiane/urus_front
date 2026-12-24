@@ -127,6 +127,19 @@ export function FinancesPage({ firstName }: Props) {
     void clientAppointments.load(group, month);
   };
 
+  if (!finance.summary) {
+    return (
+      <DashboardShell activeTab="finances" profilePic={profilePic} userRole={userRole}>
+        {finance.error ? (
+          <div role="alert">
+            <p>{finance.error}</p>
+            <button type="button" onClick={() => window.location.reload()}>Tentar novamente</button>
+          </div>
+        ) : <p>Carregando indicadores…</p>}
+      </DashboardShell>
+    );
+  }
+
   return (
     <DashboardShell activeTab="finances" profilePic={profilePic} userRole={userRole}>
       <div className="flex flex-col gap-5 pb-40">

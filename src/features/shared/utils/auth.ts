@@ -14,11 +14,6 @@ type JwtPayload = {
   exp?: number;
 };
 
-// A dashboard screen can start several authenticated requests at once. Keep a
-// single refresh request in flight because the backend rotates and blacklists
-// refresh tokens after every use.
-let refreshInFlight: Promise<string | null> | null = null;
-
 function getTokenExpiration(token: string): number | null {
   const payloadPart = token.split(".")[1];
   if (!payloadPart) {
@@ -42,7 +37,7 @@ function getBearerToken(headers: Headers): string | null {
   return match?.[1] ?? null;
 }
 
-function tokenIsExpired(token: string, marginMs = 0): boolean {
+export function tokenIsExpired(token: string, marginMs = 0): boolean {
   const expiration = getTokenExpiration(token);
   return expiration !== null && expiration <= Date.now() + marginMs;
 }
@@ -106,7 +101,7 @@ export function createTokenRefreshService({
 }: TokenRefreshServiceOptions): TokenRefreshService {
   let currentAccessToken = initialAccessToken ?? null;
 
-  const performRefresh = async (): Promise<string | null> => {
+  const refreshAccessToken = async (): Promise<string | null> => {
     try {
       const accessToken = await refreshOnServer();
       if (!accessToken) {
@@ -119,23 +114,10 @@ export function createTokenRefreshService({
     }
   };
 
-  const refreshAccessToken = async (): Promise<string | null> => {
-    if (!refreshInFlight) {
-      refreshInFlight = performRefresh().finally(() => {
-        refreshInFlight = null;
-      });
-    }
-
-    const accessToken = await refreshInFlight;
-    if (accessToken) {
-      currentAccessToken = accessToken;
-    }
-    return accessToken;
-  };
-
   const fetchWithAuth = async (input: RequestInfo | URL, init?: RequestInit) => {
     const requestInit = omitCredentialsForCrossOriginRequest(input, init);
-    const headers = new Headers(requestInit?.headers);
+    const replay = input instanceof Request ? input.clone() : input;
+    const headers = new Headers(requestInit?.headers ?? (input instanceof Request ? input.headers : undefined));
     const suppliedAccessToken = getBearerToken(headers);
 
     if (!suppliedAccessToken) {
@@ -175,7 +157,9 @@ export function createTokenRefreshService({
 
     currentAccessToken = newAccessToken;
     headers.set("Authorization", `Bearer ${newAccessToken}`);
-    return globalThis.fetch(input, { ...requestInit, headers });
+    const retry = await globalThis.fetch(replay, { ...requestInit, headers });
+    if (retry.status === 401) window.dispatchEvent(new Event("dashboard-auth-unavailable"));
+    return retry;
   };
 
   return { refreshAccessToken, fetchWithAuth };

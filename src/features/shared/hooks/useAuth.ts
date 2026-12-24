@@ -1,5 +1,6 @@
 "use client";
 
+import { renewSession } from "@/lib/dashboard-session";
 import { useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { createTokenRefreshService, type TokenRefreshService } from "@/src/features/shared/utils/auth";
@@ -28,12 +29,9 @@ export function useAuth(): AuthContext {
     () =>
       createTokenRefreshService({
         accessToken: session?.accessToken ?? null,
-        refreshAccessToken: async () => {
-          const refreshedSession = await update({ forceRefresh: true });
-          return refreshedSession?.accessToken ?? null;
-        },
+        refreshAccessToken: async () => session ? renewSession(session, update) : null,
       }),
-    [session?.accessToken, update],
+    [session, update],
   );
 
   return { accessToken, fetchWithAuth, userRole, profilePic };

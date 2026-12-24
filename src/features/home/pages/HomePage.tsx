@@ -234,6 +234,19 @@ export function HomePage({ firstName }: HomePageProps) {
     accent: "muted" as const,
   });
 
+  if (!dailySummary.dailySummary) {
+    return (
+      <DashboardShell activeTab="home" profilePic={profilePic} userRole={userRole}>
+        {dailySummary.dailySummaryError ? (
+          <div role="alert">
+            <p>{dailySummary.dailySummaryError}</p>
+            <button type="button" onClick={() => window.location.reload()}>Tentar novamente</button>
+          </div>
+        ) : <p>Carregando indicadores…</p>}
+      </DashboardShell>
+    );
+  }
+
   return (
     <DashboardShell activeTab="home" profilePic={profilePic} userRole={userRole} desktopVariant="luxury">
       <div className="home-dashboard space-y-5 pb-6 lg:grid lg:grid-cols-12 lg:items-start lg:gap-5 lg:space-y-0">
