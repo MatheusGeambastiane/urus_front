@@ -13,7 +13,7 @@ async function withSessionLock<T>(action: () => Promise<T>): Promise<T> {
   return action();
 }
 
-export function renewSession(session: Session, update: Update) {
+export function renewSession(session: Pick<Session, "sessionId" | "generation">, update: Update) {
   const { sessionId, generation } = session;
   const key = JSON.stringify([sessionId, generation]);
   const active = pending.get(key);
@@ -21,7 +21,11 @@ export function renewSession(session: Session, update: Update) {
   const renewal = withSessionLock(async () => {
     const result = await update({ forceRefresh: true, sessionId, generation });
     // Never replay a request as another login.
-    if (!result || result.sessionId !== sessionId || result.error) return null;
+    if (!result) {
+      window.dispatchEvent(new Event("dashboard-auth-unavailable"));
+      return null;
+    }
+    if (result.sessionId !== sessionId || result.error) return null;
     return result.accessToken ?? null;
   }).finally(() => pending.delete(key));
   pending.set(key, renewal);

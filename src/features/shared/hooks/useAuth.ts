@@ -1,7 +1,7 @@
 "use client";
 
 import { renewSession } from "@/lib/dashboard-session";
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { createTokenRefreshService, type TokenRefreshService } from "@/src/features/shared/utils/auth";
 
@@ -25,13 +25,21 @@ export function useAuth(): AuthContext {
         null)
       : null;
 
+  // NextAuth changes update's identity while loading. Avoid restarting every
+  // dashboard request (including writes) just because a refresh is in flight.
+  const updateRef = useRef(update);
+  useLayoutEffect(() => { updateRef.current = update; }, [update]);
+  const sessionId = session?.sessionId;
+  const generation = session?.generation;
   const { fetchWithAuth } = useMemo(
     () =>
       createTokenRefreshService({
-        accessToken: session?.accessToken ?? null,
-        refreshAccessToken: async () => session ? renewSession(session, update) : null,
+        accessToken,
+        refreshAccessToken: async () => sessionId
+          ? renewSession({ sessionId, generation }, updateRef.current)
+          : null,
       }),
-    [session, update],
+    [accessToken, generation, sessionId],
   );
 
   return { accessToken, fetchWithAuth, userRole, profilePic };

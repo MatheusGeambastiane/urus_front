@@ -77,3 +77,27 @@ for (const reason of ["expired", "revoked", "unavailable"]) {
     }
   });
 }
+
+test("bloqueia update sem CSRF e não renova em leituras", async ({ page, request }) => {
+  await start(page, request);
+  const status = await page.evaluate(async () => {
+    const { sessionId, generation } = await (await fetch("/api/auth/session")).json();
+    const response = await fetch("/api/auth/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: { forceRefresh: true, sessionId, generation } }),
+    });
+    return response.status;
+  });
+  expect(status).toBe(400);
+  expect(await refreshCount(request)).toBe(0);
+});
+
+test("uma segunda recusa interrompe a recuperação sem repetir a rotação", async ({ page, request }) => {
+  await start(page, request);
+  await page.route("**/dashboard/summary/?*", route => route.fulfill({ status: 401, json: {} }));
+  await page.goto("/dashboard/financeiro");
+  await expect(page.locator("p[role=alert]")).toContainText("Dados indisponíveis");
+  expect(await refreshCount(request)).toBe(1);
+  await expect(page.getByText("Panorama do mês")).toHaveCount(0);
+});
