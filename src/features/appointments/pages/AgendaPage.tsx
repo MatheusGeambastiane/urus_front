@@ -96,7 +96,6 @@ export function AgendaPage() {
           <div>
             <p className="text-sm text-white/60">Agenda</p>
             <p className="text-3xl font-semibold">Seus agendamentos</p>
-            <p className="text-xs text-white/60">{agenda.appointmentsCount} encontrado(s)</p>
           </div>
           <button
             type="button"
