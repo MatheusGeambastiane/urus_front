@@ -1,5 +1,6 @@
 "use client";
 
+import { afterStatusChange, periodSummary, type PeriodSummary } from "../utils/periodSummary";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TokenRefreshService } from "@/src/features/shared/utils/auth";
 import { formatDateParam, formatDatePillLabel } from "@/src/features/shared/utils/date";
@@ -35,18 +36,6 @@ const buildDateTimeWithTimezoneOffset = (date: string, time: string) => {
   return `${date}T${normalizedTime}${DASHBOARD_TIMEZONE_OFFSET}`;
 };
 
-const sumAppointmentPricesByStatus = (items: AppointmentItem[], status: AppointmentStatus) => {
-  return items
-    .filter((appointment) => appointment.status === status)
-    .reduce((total, appointment) => total + parseCurrencyInput(appointment.price_paid ?? "0"), 0);
-};
-
-const sumPendingAppointmentPrices = (items: AppointmentItem[]) => {
-  return items
-    .filter((appointment) => appointment.status === "agendado" || appointment.status === "iniciado")
-    .reduce((total, appointment) => total + parseCurrencyInput(appointment.price_paid ?? "0"), 0);
-};
-
 const sumServicesPrice = (services: ServiceSimpleOption[], serviceIds: number[]) => {
   return services
     .filter((service) => serviceIds.includes(service.id))
@@ -56,15 +45,7 @@ const sumServicesPrice = (services: ServiceSimpleOption[], serviceIds: number[])
 export function useAppointments({ accessToken, fetchWithAuth }: UseAppointmentsParams) {
   const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
   const [appointmentsCount, setAppointmentsCount] = useState(0);
-  const [appointmentsSummary, setAppointmentsSummary] = useState({
-    completed_total_price: "0",
-    completed_total_count: 0,
-    total: 0,
-    total_scheduled: "0",
-    scheduled_status_total: "0",
-    scheduled_by_professional: [] as AppointmentsResponse["scheduled_by_professional"],
-  });
-  const [showAppointmentsSummaryDetails, setShowAppointmentsSummaryDetails] = useState(false);
+  const [appointmentsSummary, setAppointmentsSummary] = useState<PeriodSummary | null>(null);
   const [appointmentsLoading, setAppointmentsLoading] = useState(false);
   const [appointmentsError, setAppointmentsError] = useState<string | null>(null);
   const [appointmentsRefreshToken, setAppointmentsRefreshToken] = useState(0);
@@ -257,16 +238,10 @@ export function useAppointments({ accessToken, fetchWithAuth }: UseAppointmentsP
         setAppointmentsCount(data.count);
         setDayRestriction(data.day_restriction ?? null);
         setProfessionalIntervals(data.professional_intervals ?? []);
-        setAppointmentsSummary({
-          completed_total_price: data.completed_total_price ?? "0",
-          completed_total_count: data.completed_total_count ?? 0,
-          total: data.total ?? data.count ?? 0,
-          total_scheduled: data.total_scheduled ?? "0",
-          scheduled_status_total: sumPendingAppointmentPrices(data.results).toFixed(2),
-          scheduled_by_professional: data.scheduled_by_professional ?? [],
-        });
+        setAppointmentsSummary(periodSummary(data));
       } catch (err) {
         if (!controller.signal.aborted) {
+          setAppointmentsSummary(null);
           setDayRestriction(null);
           setProfessionalIntervals([]);
           setAppointmentsError(
@@ -608,17 +583,11 @@ export function useAppointments({ accessToken, fetchWithAuth }: UseAppointmentsP
               }
             : appointment,
         );
-        const completedTotalCount = nextAppointments.filter((appointment) => appointment.status === "realizado").length;
-        const scheduledStatusTotal = sumPendingAppointmentPrices(nextAppointments).toFixed(2);
-        const completedTotalPrice = sumAppointmentPricesByStatus(nextAppointments, "realizado").toFixed(2);
-
         setAppointments(nextAppointments);
-        setAppointmentsSummary((previous) => ({
-          ...previous,
-          completed_total_count: completedTotalCount,
-          completed_total_price: completedTotalPrice,
-          scheduled_status_total: scheduledStatusTotal,
-        }));
+        const changed = nextAppointments.find((item) => item.id === appointmentId);
+        setAppointmentsSummary((summary) => summary && changed
+          ? afterStatusChange(summary, currentAppointment, changed, nextAppointments)
+          : summary);
         return true;
       } catch (err) {
         setAppointmentsError(
@@ -637,7 +606,6 @@ export function useAppointments({ accessToken, fetchWithAuth }: UseAppointmentsP
     appointments,
     appointmentsCount,
     appointmentsSummary,
-    showAppointmentsSummaryDetails,
     appointmentsLoading,
     appointmentsError,
     selectedDate,
@@ -671,7 +639,6 @@ export function useAppointments({ accessToken, fetchWithAuth }: UseAppointmentsP
     nextPendingAppointment,
     pendingAppointmentsCount: pendingAppointments.length,
     statusUpdatingId,
-    setShowAppointmentsSummaryDetails,
     handleSelectDate,
     handleOpenAppointmentsFilter,
     handleApplyAppointmentsFilter,
