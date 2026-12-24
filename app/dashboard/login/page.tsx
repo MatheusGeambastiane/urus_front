@@ -24,7 +24,8 @@ function DashboardLoginContent() {
       : oauthError === "GoogleSignin" || oauthError === "OAuthCallback"
         ? "Não foi possível autenticar com o Google. Tente novamente."
         : "";
-  const displayedError = errorMessage || oauthErrorMessage;
+  const displayedError = errorMessage || oauthErrorMessage ||
+    (oauthError === "SessionExpired" ? "Sessão expirada. Faça login novamente." : "");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -161,7 +162,7 @@ function DashboardLoginContent() {
             </label>
 
             {displayedError ? (
-              <p className="text-sm text-red-400">{displayedError}</p>
+              <p role="alert" className="text-sm text-red-400">{displayedError}</p>
             ) : null}
 
             <button

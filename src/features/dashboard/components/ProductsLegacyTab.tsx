@@ -10,7 +10,7 @@ import {
   useState,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -68,7 +68,8 @@ import { dashboardTabRoutes, type DashboardTab } from "@/components/dashboard/da
 import { Modal } from "@/components/ui/Modal";
 import { ProfileMenu } from "@/components/ui/ProfileMenu";
 import { DashboardShell } from "@/src/features/dashboard/components/DashboardShell";
-import { createTokenRefreshService } from "@/src/features/shared/utils/auth";
+import { useAuth } from "@/src/features/shared/hooks/useAuth";
+import { logoutDashboard } from "@/lib/dashboard-session";
 import { getApiErrorMessage } from "@/src/features/shared/utils/api-errors";
 import {
   formatDisplayDate,
@@ -439,36 +440,9 @@ export function ProductsLegacyTab({
 }: ProductsLegacyTabProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: session, update: updateSession } = useSession();
-  const [accessToken, setAccessToken] = useState<string | null>(
-    session?.accessToken ?? null,
-  );
-  const userRole = session?.user?.role;
+  const { data: session } = useSession();
+  const { accessToken, fetchWithAuth, userRole, profilePic: sessionProfilePic } = useAuth();
   const canManageProducts = userRole === "admin" || userRole === "staff";
-  const sessionProfilePic =
-    typeof session?.user === "object"
-      ? ((session.user as { profile_pic?: string | null }).profile_pic ??
-        (session.user as { image?: string | null }).image ??
-        null)
-      : null;
-
-  useEffect(() => {
-    setAccessToken(session?.accessToken ?? null);
-  }, [session?.accessToken]);
-
-  const { fetchWithAuth } = useMemo(
-    () =>
-      createTokenRefreshService({
-        accessToken: session?.accessToken ?? null,
-        refreshAccessToken: async () => {
-          const refreshedSession = await updateSession({ forceRefresh: true });
-          const token = refreshedSession?.accessToken ?? null;
-          setAccessToken(token);
-          return token;
-        },
-      }),
-    [session?.accessToken, updateSession],
-  );
   const navigateToTab = useCallback(
     (tab: DashboardTab) => {
       const segment = dashboardTabRoutes[tab];
@@ -1103,8 +1077,7 @@ const productUsageWatch = watchCreateService("productUsage") ?? [];
   const createProductPriceToSellValue = watchCreateProduct("priceToSell") ?? "";
 
   const handleLogout = async () => {
-    await signOut({ redirect: false });
-    router.replace("/dashboard/login");
+    await logoutDashboard();
   };
 
   useEffect(() => {

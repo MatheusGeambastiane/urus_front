@@ -107,6 +107,11 @@ const billDetail = {
 };
 
 let requests = [];
+let session = null;
+function mockAccess() {
+  const payload = { exp: Math.floor(session.now / 1000) + 900, generation: session.version };
+  return "mock." + Buffer.from(JSON.stringify(payload)).toString("base64url") + ".synthetic";
+}
 let conflictNextAppointment = false;
 let includeInitiatedAppointment = false;
 let nextAppointmentId = 100;
@@ -165,18 +170,23 @@ const server = createServer(async (request, response) => {
     body,
     json: bodyAsJson(body),
   };
-  requests.push(entry);
+  const auth = url.pathname.startsWith("/dashboard/auth/");
+  requests.push(auth ? { method: request.method, pathname: url.pathname } : entry);
 
   if (url.pathname === "/__health") return send(request, response, 200, { ok: true });
   if (url.pathname === "/__requests") return send(request, response, 200, requests);
   if (url.pathname === "/__reset" && request.method === "POST") {
     requests = [];
+    session = null;
     conflictNextAppointment = false;
     includeInitiatedAppointment = false;
     professionalInterval = { ...professionalIntervalTemplate };
     return send(request, response, 200, { ok: true });
   }
   if (url.pathname === "/__control" && request.method === "POST") {
+    if (entry.json?.session) {
+      session = { version: 0, now: Date.now(), ...session, ...entry.json.session };
+    }
     conflictNextAppointment = Boolean(entry.json?.conflictNextAppointment);
     includeInitiatedAppointment = Boolean(entry.json?.includeInitiatedAppointment);
     return send(request, response, 200, { ok: true });
@@ -184,8 +194,8 @@ const server = createServer(async (request, response) => {
 
   if (url.pathname === "/dashboard/auth/login/" && request.method === "POST") {
     return send(request, response, 200, {
-      access: "e2e-access-token",
-      refresh: "e2e-refresh-token",
+      access: session ? mockAccess() : "e2e-access-token",
+      refresh: session ? "mock-0" : "e2e-refresh-token",
       user: {
         id: 1,
         first_name: "Admin",
@@ -197,7 +207,28 @@ const server = createServer(async (request, response) => {
     });
   }
   if (url.pathname === "/dashboard/auth/refresh/" && request.method === "POST") {
-    return send(request, response, 200, { access: "e2e-access-token", refresh: "e2e-refresh-token" });
+    if (session?.unavailable) return send(request, response, 503, {});
+    if (!session || session.revoked || session.now >= session.until ||
+        entry.json.refresh !== "mock-" + session.version) {
+      return send(request, response, 401, { code: "token_not_valid" });
+    }
+    session.version++;
+    session.until = session.now + 7 * 86400000;
+    return send(request, response, 200, {
+      access: mockAccess(), refresh: "mock-" + session.version,
+    });
+  }
+  if (url.pathname === "/dashboard/auth/logout/" && request.method === "POST") {
+    if (session && entry.json.refresh === "mock-" + session.version) session.revoked = true;
+    return send(request, response, 200, {});
+  }
+  if (session && url.pathname.startsWith("/dashboard/")) {
+    const payload = request.headers.authorization?.split(".")[1];
+    const claims = payload && JSON.parse(Buffer.from(payload, "base64url"));
+    if (!claims || claims.exp * 1000 <= session.now || claims.generation !== session.version ||
+        (session.rejectInitial && !session.version)) {
+      return send(request, response, 401, { code: "token_not_valid" });
+    }
   }
 
   if (url.pathname === "/dashboard/users/role-choices/") {

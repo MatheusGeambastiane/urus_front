@@ -1,3 +1,4 @@
+import type { JWT } from "next-auth/jwt";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
@@ -18,42 +19,58 @@ type LoginResponse = {
   user: ApiUser;
 };
 
-type BackendJwt = {
-  accessToken?: string;
-  refreshToken?: string;
-  error?: "RefreshAccessTokenError";
-};
-
 type SessionUpdate = {
   forceRefresh?: boolean;
+  sessionId?: string;
+  generation?: number;
 };
 
-async function refreshBackendToken(token: BackendJwt): Promise<BackendJwt> {
-  if (!token.refreshToken) return { ...token, error: "RefreshAccessTokenError" };
+function expired(token: JWT): JWT {
+  return { ...token, accessToken: undefined, refreshToken: undefined, error: "RefreshAccessTokenError" };
+}
+
+async function refreshBackendToken(token: JWT): Promise<JWT> {
+  if (!token.refreshToken) return expired(token);
   try {
     const response = await fetch(`${env.apiBaseUrl}/dashboard/auth/refresh/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh: token.refreshToken }),
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
-    if (!response.ok) throw new Error("Refresh recusado pelo backend");
-    const payload = (await response.json()) as { access?: string; refresh?: string };
-    if (!payload.access) throw new Error("Resposta de refresh inválida");
+    if ([400, 401, 403].includes(response.status)) return expired(token);
+    if (!response.ok) throw new Error("Refresh unavailable");
+    const { access, refresh } = await response.json();
+    if (typeof access !== "string" || !access || typeof refresh !== "string" ||
+        !refresh || refresh === token.refreshToken) return expired(token);
     return {
-      ...token,
-      accessToken: payload.access,
-      refreshToken: payload.refresh ?? token.refreshToken,
-      error: undefined,
+      ...token, accessToken: access, refreshToken: refresh,
+      generation: (token.generation ?? 0) + 1, error: undefined,
     };
   } catch {
-    return { ...token, accessToken: undefined, error: "RefreshAccessTokenError" };
+    // A network failure does not prove that the session was revoked.
+    return { ...token, error: "RefreshUnavailable" };
   }
 }
 
 export const authOptions: NextAuthOptions = {
   session: {
     strategy: "jwt",
+    maxAge: 7 * 24 * 60 * 60,
+  },
+  events: {
+    async signOut({ token }) {
+      if (!token?.refreshToken) return;
+      // NextAuth clears the local cookie even when the API is unreachable.
+      await fetch(`${env.apiBaseUrl}/dashboard/auth/logout/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh: token.refreshToken }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      }).catch(() => undefined);
+    },
   },
   pages: {
     signIn: "/dashboard/login",
@@ -168,6 +185,8 @@ export const authOptions: NextAuthOptions = {
     },
     async jwt({ token, user, trigger, session }) {
       if (user) {
+        token.sessionId = crypto.randomUUID();
+        token.generation = 0;
         token.accessToken = user.accessToken;
         token.refreshToken = user.refreshToken;
         token.user = {
@@ -182,6 +201,9 @@ export const authOptions: NextAuthOptions = {
 
         return token;
       }
+      // Existing encrypted cookies predate session IDs.
+      token.sessionId ??= `legacy-${token.user?.id}`;
+      token.generation ??= 0;
       const forceRefresh =
         trigger === "update" &&
         (session as SessionUpdate | undefined)?.forceRefresh === true;
@@ -191,14 +213,20 @@ export const authOptions: NextAuthOptions = {
         // persisting its replacement. Refresh only through the session route.
         return token;
       }
-      return refreshBackendToken(token as BackendJwt);
+      const observed = session as SessionUpdate;
+      if (observed.sessionId !== token.sessionId || observed.generation !== token.generation) {
+        return token;
+      }
+      return refreshBackendToken(token);
     },
     async session({ session, token }) {
       if (token?.user) {
         session.user = token.user;
       }
       session.accessToken = token.accessToken as string | undefined;
-      session.error = token.error as "RefreshAccessTokenError" | undefined;
+      session.sessionId = token.sessionId;
+      session.generation = token.generation;
+      session.error = token.error;
       return session;
     },
   },

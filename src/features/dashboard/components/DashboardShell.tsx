@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentType, ReactNode } from "react";
-import { signOut } from "next-auth/react";
+import { logoutDashboard } from "@/lib/dashboard-session";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { BarChart3, Calendar, FileText, Home, Scissors, ShoppingBag, Sparkles, Users, Wallet } from "lucide-react";
@@ -139,7 +139,7 @@ export function DashboardShell({
           <div className="flex justify-end pr-0">
           <ProfileMenu
             profilePicUrl={profilePic}
-            onLogout={() => void signOut({ callbackUrl: "/dashboard/login" })}
+            onLogout={() => void logoutDashboard()}
             myProfileHref="/dashboard/meu-perfil"
             analyticsHref={userRole === "admin" ? "/dashboard/analytics" : undefined}
             goalsHref={userRole === "admin" || userRole === "professional" ? "/dashboard/metas" : undefined}
@@ -153,7 +153,7 @@ export function DashboardShell({
         <div className="mx-auto flex w-full max-w-[1500px] items-center justify-end">
           <ProfileMenu
             profilePicUrl={profilePic}
-            onLogout={() => void signOut({ callbackUrl: "/dashboard/login" })}
+            onLogout={() => void logoutDashboard()}
             myProfileHref="/dashboard/meu-perfil"
             analyticsHref={userRole === "admin" ? "/dashboard/analytics" : undefined}
             goalsHref={userRole === "admin" || userRole === "professional" ? "/dashboard/metas" : undefined}
