@@ -11,6 +11,7 @@ type AppointmentListProps = {
   servicesList: ServiceSimpleOption[];
   onOpen: (appointmentId: number) => void;
   onComplete: (appointmentId: number, paymentType: PaymentType, serviceIds: number[]) => Promise<void> | void;
+  onCancel: (appointmentId: number) => Promise<void> | void;
   onReopen: (appointmentId: number) => Promise<void> | void;
   statusUpdatingId: number | null;
 };
@@ -23,6 +24,7 @@ export function AppointmentList({
   servicesList,
   onOpen,
   onComplete,
+  onCancel,
   onReopen,
   statusUpdatingId,
 }: AppointmentListProps) {
@@ -71,6 +73,7 @@ export function AppointmentList({
             servicesList={servicesList}
             onOpen={onOpen}
             onComplete={onComplete}
+            onCancel={onCancel}
             onReopen={onReopen}
             completing={statusUpdatingId === appointment.id}
           />

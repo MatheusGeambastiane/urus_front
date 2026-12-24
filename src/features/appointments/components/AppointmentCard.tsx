@@ -1,5 +1,6 @@
 "use client";
 
+import { swipeAction, type SwipeAction } from "../utils/swipe";
 import { useRef, useState } from "react";
 import { Check, ChevronLeft, Loader2, Monitor, Scissors, UserRound } from "lucide-react";
 import { formatCurrency, parseCurrencyInput } from "@/src/features/shared/utils/money";
@@ -14,6 +15,7 @@ type AppointmentCardProps = {
   servicesList: ServiceSimpleOption[];
   onOpen: (appointmentId: number) => void;
   onComplete: (appointmentId: number, paymentType: PaymentType, serviceIds: number[]) => Promise<void> | void;
+  onCancel: (appointmentId: number) => Promise<void> | void;
   onReopen: (appointmentId: number) => Promise<void> | void;
   completing: boolean;
 };
@@ -50,99 +52,57 @@ export function AppointmentCard({
   servicesList,
   onOpen,
   onComplete,
+  onCancel,
   onReopen,
   completing,
 }: AppointmentCardProps) {
   const [dragX, setDragX] = useState(0);
-  const [isPointerActive, setIsPointerActive] = useState(false);
-  const [showCompleteActions, setShowCompleteActions] = useState(false);
+  const [action, setAction] = useState<SwipeAction | null>(null);
+  const showCompleteActions = action === "complete";
   const [selectorMode, setSelectorMode] = useState<SelectorMode>(null);
   const [selectedPaymentType, setSelectedPaymentType] = useState<PaymentType>(
     normalizeApiPaymentTypeToUi(appointment.payment_type) ?? "pix",
   );
   const [selectedServiceIds, setSelectedServiceIds] = useState<number[]>(appointment.services.map((service) => service.id));
-  const startXRef = useRef(0);
-  const didDragRef = useRef(false);
+  const pointer = useRef<{ id: number; x: number; y: number; vertical?: boolean } | null>(null);
   const suppressClickRef = useRef(false);
-
-  const canSwipeRight = appointment.status !== "realizado" && appointment.status !== "cancelado";
-  const canSwipeLeft = appointment.status === "realizado";
-  const isSwipeEnabled = canSwipeRight || canSwipeLeft;
+  const canSwipeRight = swipeAction(appointment.status, 132) !== null;
+  const leftAction = swipeAction(appointment.status, -132);
+  const leftLabel = leftAction === "cancel" ? "Cancelar" : "Voltar para agendado";
 
   const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
-    if (!isSwipeEnabled || completing) {
-      return;
-    }
-    startXRef.current = event.clientX;
-    didDragRef.current = false;
-    setIsPointerActive(true);
+    if (completing || !event.isPrimary || event.button !== 0) return;
+    suppressClickRef.current = false;
+    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {
-    if (!isPointerActive || !isSwipeEnabled || completing) {
-      return;
-    }
-    const rawDelta = event.clientX - startXRef.current;
-    if (showCompleteActions) {
-      const delta = Math.min(rawDelta, 0);
-      if (Math.abs(delta) > 4) {
-        didDragRef.current = true;
-      }
-      setDragX(Math.max(delta, -132));
-      return;
-    }
-    const delta = canSwipeLeft && !canSwipeRight ? Math.min(rawDelta, 0) : Math.max(rawDelta, 0);
-    if (Math.abs(delta) > 4) {
-      didDragRef.current = true;
-    }
-    if (delta >= 0) {
-      setDragX(Math.min(delta, 132));
-      return;
-    }
-    setDragX(Math.max(delta, -132));
+    const start = pointer.current;
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) <= 6 && start.vertical === undefined) return;
+    suppressClickRef.current = true;
+    start.vertical ??= Math.abs(dy) >= Math.abs(dx);
+    if (start.vertical) return;
+    setDragX(Math.max(leftAction ? -132 : 0, Math.min(canSwipeRight ? 132 : 0, dx)));
   };
 
-  const handlePointerEnd: React.PointerEventHandler<HTMLDivElement> = async () => {
-    if (!isSwipeEnabled || completing) {
-      setDragX(0);
-      setIsPointerActive(false);
-      return;
-    }
-
-    if (showCompleteActions) {
-      const shouldCloseActions = dragX <= -48;
-      suppressClickRef.current = didDragRef.current;
-      setIsPointerActive(false);
-      setDragX(0);
-      if (shouldCloseActions) {
-        setShowCompleteActions(false);
-        setSelectorMode(null);
-      }
-      return;
-    }
-
-    const shouldComplete = canSwipeRight && dragX >= 96;
-    const shouldReopen = canSwipeLeft && dragX <= -96;
-    suppressClickRef.current = didDragRef.current;
-    setIsPointerActive(false);
+  const handlePointerEnd: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    const start = pointer.current;
+    if (!start || start.id !== event.pointerId) return;
+    pointer.current = null;
     setDragX(0);
-
-    if (shouldComplete) {
-      suppressClickRef.current = true;
-      setShowCompleteActions(true);
-      setSelectorMode(null);
-      return;
-    }
-
-    if (shouldReopen) {
-      suppressClickRef.current = true;
-      await onReopen(appointment.id);
-    }
+    if (event.type !== "pointerup" || completing || start.vertical) return;
+    const dx = event.clientX - start.x;
+    if (Math.abs(dx) <= Math.abs(event.clientY - start.y)) return;
+    if (Math.abs(dx) > 6) suppressClickRef.current = true;
+    setAction(swipeAction(appointment.status, dx));
   };
 
   const handleClick = () => {
-    if (completing || showCompleteActions) {
+    if (completing || action) {
       return;
     }
 
@@ -164,7 +124,7 @@ export function AppointmentCard({
   const SelectedPaymentIcon = selectedPaymentOption?.icon;
   const priceClass = priceStatusColor(appointment.status);
   const professionalName = appointment.professional_name ?? "Profissional";
-  const shouldEnableSwipeHandlers = !showCompleteActions;
+  const shouldEnableSwipeHandlers = !action;
   const selectedServices = servicesList.filter((service) => selectedServiceIds.includes(service.id));
   const selectedServicesLabel = selectedServices.length > 0
     ? selectedServices.map((service) => service.name).join(", ")
@@ -191,34 +151,21 @@ export function AppointmentCard({
       />
 
       <div className="relative overflow-hidden rounded-[28px]">
-        {canSwipeRight ? (
-          <div className="absolute inset-y-0 left-0 flex w-[132px] items-center justify-center rounded-[28px] bg-emerald-500/20 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-100">
-            {completing ? (
-              <span className="inline-flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Salvando
-              </span>
-            ) : (
-              "Arraste para concluir"
-            )}
-          </div>
-        ) : null}
-
-        {canSwipeLeft ? (
-          <div className="absolute inset-y-0 right-0 flex w-[132px] items-center justify-center rounded-[28px] bg-zinc-300/20 text-xs font-semibold uppercase tracking-[0.18em] text-zinc-100">
-            {completing ? (
-              <span className="inline-flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Salvando
-              </span>
-            ) : (
-              "Arraste para reagendar"
-            )}
+        {dragX !== 0 ? (
+          <div
+            aria-hidden="true"
+            className={`absolute inset-y-0 flex w-[132px] items-center justify-center rounded-[28px] px-2 text-center text-xs font-semibold uppercase tracking-wider ${
+              dragX > 0
+                ? "left-0 bg-emerald-500/20 text-emerald-100"
+                : "right-0 bg-zinc-300/20 text-zinc-100"
+            }`}
+          >
+            {dragX > 0 ? "Concluir" : leftLabel}
           </div>
         ) : null}
 
         <div
-          className={`relative z-10 transition-transform duration-200 ${showCompleteActions ? "" : "cursor-pointer touch-pan-y"}`}
+          className={`relative z-10 transition-transform duration-200 ${action ? "" : "cursor-pointer select-none touch-pan-y"}`}
           style={{ transform: `translateX(${dragX}px)` }}
           onClick={handleClick}
           onPointerDown={shouldEnableSwipeHandlers ? handlePointerDown : undefined}
@@ -234,7 +181,33 @@ export function AppointmentCard({
           </div>
 
           <div className={`rounded-[28px] border bg-[#0f0f0f] p-5 transition-colors hover:bg-[#141414] ${getStatusBorderColor(appointment.status)}`}>
-            {showCompleteActions && canSwipeRight ? (
+            {action && !showCompleteActions ? (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-medium text-white">{appointment.client_name ?? "Cliente"}</p>
+                  <button
+                    type="button"
+                    onClick={() => setAction(null)}
+                    disabled={completing}
+                    className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 text-white/70"
+                    aria-label="Fechar confirmação"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  disabled={completing}
+                  onClick={() => void (action === "cancel" ? onCancel : onReopen)(appointment.id)}
+                  className={`flex min-h-14 w-full items-center justify-center gap-2 rounded-[22px] border text-sm font-medium disabled:opacity-60 ${
+                    action === "cancel" ? "border-rose-400/60 bg-rose-500/10 text-rose-300" : "border-amber-300/60 bg-amber-300/10 text-amber-200"
+                  }`}
+                >
+                  {completing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5" />}
+                  {leftLabel}
+                </button>
+              </div>
+            ) : showCompleteActions && canSwipeRight ? (
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -248,7 +221,7 @@ export function AppointmentCard({
                   <button
                     type="button"
                     onClick={() => {
-                      setShowCompleteActions(false);
+                      setAction(null);
                       setSelectorMode(null);
                     }}
                     disabled={completing}
@@ -426,6 +399,7 @@ export function AppointmentCard({
                       {appointment.professional_profile_pic ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
+                          draggable={false}
                           src={appointment.professional_profile_pic}
                           alt={professionalName}
                           className="h-full w-full object-cover"
