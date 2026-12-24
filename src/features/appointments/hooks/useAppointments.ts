@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TokenRefreshService } from "@/src/features/shared/utils/auth";
 import { formatDateParam, formatDatePillLabel } from "@/src/features/shared/utils/date";
 import { parseCurrencyInput } from "@/src/features/shared/utils/money";
@@ -68,6 +68,7 @@ export function useAppointments({ accessToken, fetchWithAuth }: UseAppointmentsP
   const [appointmentsLoading, setAppointmentsLoading] = useState(false);
   const [appointmentsError, setAppointmentsError] = useState<string | null>(null);
   const [appointmentsRefreshToken, setAppointmentsRefreshToken] = useState(0);
+  const updatingStatus = useRef(false);
   const [statusUpdatingId, setStatusUpdatingId] = useState<number | null>(null);
   const [professionalIntervals, setProfessionalIntervals] = useState<ProfessionalIntervalForDay[]>([]);
 
@@ -542,6 +543,8 @@ export function useAppointments({ accessToken, fetchWithAuth }: UseAppointmentsP
         return false;
       }
 
+      if (updatingStatus.current) return false;
+      updatingStatus.current = true;
       setStatusUpdatingId(appointmentId);
       setAppointmentsError(null);
       try {
@@ -581,28 +584,27 @@ export function useAppointments({ accessToken, fetchWithAuth }: UseAppointmentsP
           throw new Error(errorMessage);
         }
 
-        const updated: AppointmentItem | null = await response.json().catch(() => null);
+        // PATCH returns service IDs, while the list includes nested service details.
+        const updated: Omit<AppointmentItem, "services"> & {
+          services?: (number | AppointmentItem["services"][number])[];
+        } = await response.json();
+        const services = (updated.services ?? serviceIds ?? currentAppointment.services).map((value) => {
+          if (typeof value !== "number") return value;
+          const known = currentAppointment.services.find((service) => service.id === value);
+          return known ?? {
+            id: value,
+            name: servicesList.find((service) => service.id === value)?.name ?? "Serviço",
+            category_name: "",
+          };
+        });
         const nextAppointments = appointments.map((appointment) =>
           appointment.id === appointmentId
             ? {
                 ...appointment,
-                ...(updated ?? {}),
-                status,
-                payment_type:
-                  updated?.payment_type ??
-                  (paymentType ? normalizeAppointmentPaymentTypeForApi(paymentType) : appointment.payment_type),
-                price_paid: updated?.price_paid ?? nextPricePaid,
-                services:
-                  updated?.services ??
-                  (serviceIds
-                    ? servicesList
-                        .filter((service) => serviceIds.includes(service.id))
-                        .map((service) => ({
-                          id: service.id,
-                          name: service.name,
-                          category_name: "",
-                        }))
-                    : appointment.services),
+                ...updated,
+                status: updated.status ?? status,
+                price_paid: updated.price_paid ?? nextPricePaid,
+                services,
               }
             : appointment,
         );
@@ -624,6 +626,7 @@ export function useAppointments({ accessToken, fetchWithAuth }: UseAppointmentsP
         );
         return false;
       } finally {
+        updatingStatus.current = false;
         setStatusUpdatingId(null);
       }
     },

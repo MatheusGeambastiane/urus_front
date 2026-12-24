@@ -398,6 +398,9 @@ export function AgendaPage() {
             onComplete={async (appointmentId, paymentType: PaymentType, serviceIds: number[]) => {
               await agenda.updateAppointmentStatus(appointmentId, "realizado", paymentType, serviceIds);
             }}
+            onCancel={async (appointmentId) => {
+              await agenda.updateAppointmentStatus(appointmentId, "cancelado");
+            }}
             onReopen={async (appointmentId) => {
               await agenda.updateAppointmentStatus(appointmentId, "agendado");
             }}
