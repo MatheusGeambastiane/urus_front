@@ -102,9 +102,13 @@ for (const mobile of [false, true]) {
 test("demonstração sem login nem requisições de agenda", async ({ page }) => {
   const calls: string[] = [];
   page.on("request", (req) => {
-    if (req.url().includes("/dashboard/appointments/")) calls.push(req.url());
+    if (req.url().startsWith(mockApiUrl)) calls.push(req.url());
   });
   await page.goto("/preview/agenda");
+  const panel = page.getByRole("region", { name: "Resumo do período" });
+  await panel.getByLabel("Mostrar valores").click();
+  await expect(panel).toContainText("R$ 150,00");
+  await expect(panel.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "33");
   const demo = page.getByRole("heading", { name: "Cliente fictício 1" });
   await expect(demo).toBeVisible();
   await demo.hover();
@@ -114,5 +118,7 @@ test("demonstração sem login nem requisições de agenda", async ({ page }) =>
   await page.mouse.up();
   await page.getByRole("button", { name: "Cancelar", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("cancelado");
+  await expect(panel).toContainText("R$ 100,00");
+  await expect(panel.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "50");
   expect(calls).toEqual([]);
 });
