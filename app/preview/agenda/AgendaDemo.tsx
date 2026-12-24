@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { AgendaSummary } from "@/src/features/appointments/components/AgendaSummary";
+import { periodSummary } from "@/src/features/appointments/utils/periodSummary";
 import { AppointmentList } from "@/src/features/appointments/components/AppointmentList";
 import type { AppointmentItem } from "@/src/features/appointments/types";
 
@@ -11,7 +13,7 @@ const fixtures: AppointmentItem[] = ["agendado", "realizado", "cancelado", "inic
   date_time: `2026-09-15T${10 + id}:00:00`,
   client: null,
   client_name: `Cliente fictício ${id + 1}`,
-  professional: null,
+  professional: 1,
   professional_name: "Profissional teste",
   services: [{ ...services[0], category_name: "Cabelo" }],
   price_paid: services[0].price,
@@ -22,6 +24,15 @@ const fixtures: AppointmentItem[] = ["agendado", "realizado", "cancelado", "inic
 
 export function AgendaDemo() {
   const [items, setItems] = useState(fixtures);
+  const completed = items.filter((item) => item.status === "realizado");
+  const summary = periodSummary({
+    results: items,
+    count: items.length,
+    next: null,
+    previous: null,
+    completed_total_count: completed.length,
+    completed_total_price: completed.reduce((sum, item) => sum + Number(item.price_paid), 0).toFixed(2),
+  });
   const [message, setMessage] = useState("");
   function change(id: number, status: string, payment?: string) {
     setItems((list) => list.map((item) => item.id === id
@@ -37,6 +48,7 @@ export function AgendaDemo() {
         Dados fictícios, sem gravação. Arraste para a direita para concluir ou para a esquerda
         para cancelar ou reabrir. Confirme no cartão.
       </p>
+      <AgendaSummary summary={summary} loading={false} />
       <button className="rounded-full border px-4 py-2" onClick={() => { setItems([...fixtures]); setMessage(""); }}>
         Reiniciar simulação
       </button>
