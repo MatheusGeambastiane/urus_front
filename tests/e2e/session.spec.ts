@@ -100,4 +100,10 @@ test("uma segunda recusa interrompe a recuperação sem repetir a rotação", as
   await expect(page.locator("p[role=alert]")).toContainText("Dados indisponíveis");
   expect(await refreshCount(request)).toBe(1);
   await expect(page.getByText("Panorama do mês")).toHaveCount(0);
+
+  // After recovery the first manual retry must use the already rotated pair.
+  await page.unroute("**/dashboard/summary/?*");
+  await page.getByRole("button", { name: "Tentar novamente" }).click();
+  await expect(page.getByText("Panorama do mês")).toBeVisible();
+  expect(await refreshCount(request)).toBe(1);
 });
