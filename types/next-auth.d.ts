@@ -27,6 +27,7 @@ declare module "next-auth" {
 
 declare module "next-auth/jwt" {
   interface JWT {
+    lastRotationAt?: number;
     user?: AppUser & DefaultSession["user"];
     accessToken?: string;
     refreshToken?: string;

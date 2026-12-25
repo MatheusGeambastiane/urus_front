@@ -31,6 +31,16 @@ function expired(token: JWT): JWT {
 
 async function refreshBackendToken(token: JWT): Promise<JWT> {
   if (!token.refreshToken) return expired(token);
+  // Updating NextAuth can restart data effects before the original retry
+  // finishes. A brand-new 15-minute access token cannot have aged out in
+  // those first seconds. Stop a persistent 401 from rotating in a loop.
+  if (token.lastRotationAt && Date.now() - token.lastRotationAt < 10_000) {
+    if (token.error === "RefreshUnavailable") {
+      // A manual retry can recheck the current pair without consuming it.
+      return { ...token, error: undefined };
+    }
+    return { ...token, error: "RefreshUnavailable" };
+  }
   try {
     const response = await fetch(`${env.apiBaseUrl}/dashboard/auth/refresh/`, {
       method: "POST",
@@ -46,7 +56,7 @@ async function refreshBackendToken(token: JWT): Promise<JWT> {
         !refresh || refresh === token.refreshToken) return expired(token);
     return {
       ...token, accessToken: access, refreshToken: refresh,
-      generation: (token.generation ?? 0) + 1, error: undefined,
+      generation: (token.generation ?? 0) + 1, lastRotationAt: Date.now(), error: undefined,
     };
   } catch {
     // A network failure does not prove that the session was revoked.
