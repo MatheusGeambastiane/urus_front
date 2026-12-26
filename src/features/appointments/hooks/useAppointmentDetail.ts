@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { TokenRefreshService } from "@/src/features/shared/utils/auth";
 import { appointmentsEndpointBase } from "@/src/features/appointments/services/endpoints";
-import type { AppointmentItem, AppointmentStatus } from "@/src/features/appointments/types";
+import type { AppointmentConflict, AppointmentItem, AppointmentStatus } from "@/src/features/appointments/types";
 
 type UseAppointmentDetailParams = {
   appointmentId: number | null;
@@ -23,6 +23,12 @@ export function useAppointmentDetail({
   const [appointmentDetailError, setAppointmentDetailError] = useState<string | null>(null);
   const [appointmentDetailRefreshToken, setAppointmentDetailRefreshToken] = useState(0);
   const [appointmentStatusUpdating, setAppointmentStatusUpdating] = useState(false);
+  const savingStatus = useRef(false);
+  const [pending, setPending] = useState<{
+    id: number;
+    status: AppointmentStatus;
+    conflicts: AppointmentConflict[];
+  } | null>(null);
   const [showAppointmentCancelModal, setShowAppointmentCancelModal] = useState(false);
 
   useEffect(() => {
@@ -76,15 +82,16 @@ export function useAppointmentDetail({
   }, []);
 
   const updateAppointmentStatus = useCallback(
-    async (status: AppointmentStatus) => {
+    async (status: AppointmentStatus, confirmed = false) => {
       if (!appointmentId || !accessToken) {
         return;
       }
-      if (appointmentDetail?.status === status) {
+      if (savingStatus.current || appointmentDetail?.status === status) {
         return;
       }
 
       setAppointmentDetailError(null);
+      savingStatus.current = true;
       setAppointmentStatusUpdating(true);
       try {
         const response = await fetchWithAuth(`${appointmentsEndpointBase}${appointmentId}/`, {
@@ -95,13 +102,25 @@ export function useAppointmentDetail({
             "Content-Type": "application/json",
             Authorization: `Bearer ${accessToken}`,
           },
-          body: JSON.stringify({ status }),
+          body: JSON.stringify({
+            status,
+            quick_status: true,
+            ...(confirmed ? { confirm_overbooking: true } : {}),
+          }),
         });
 
         if (!response.ok) {
           let errorMessage = "Não foi possível atualizar o status.";
           try {
             const data = await response.json();
+            if (
+              response.status === 409 && data?.code === "appointment_conflict" &&
+              (status === "agendado" || status === "realizado") &&
+              Array.isArray(data.conflicts) && data.conflicts.length > 0
+            ) {
+              setPending({ id: appointmentId, status, conflicts: data.conflicts });
+              return;
+            }
             if (data?.detail) {
               errorMessage = data.detail;
             }
@@ -111,13 +130,16 @@ export function useAppointmentDetail({
           throw new Error(errorMessage);
         }
 
+        setPending(null);
         refreshAppointmentDetail();
         onStatusUpdated?.();
       } catch (err) {
+        setPending(null);
         setAppointmentDetailError(
           err instanceof Error ? err.message : "Erro inesperado ao atualizar o status.",
         );
       } finally {
+        savingStatus.current = false;
         setAppointmentStatusUpdating(false);
       }
     },
@@ -153,6 +175,13 @@ export function useAppointmentDetail({
     appointmentDetailError,
     appointmentStatusUpdating,
     showAppointmentCancelModal,
+    statusConflicts: pending && pending.id === appointmentId ? pending.conflicts : [],
+    closeStatusConflict: () => {
+      if (!savingStatus.current) setPending(null);
+    },
+    confirmStatusConflict: () => {
+      if (pending && pending.id === appointmentId) void updateAppointmentStatus(pending.status, true);
+    },
     refreshAppointmentDetail,
     updateAppointmentStatus,
     openAppointmentCancelModal,
