@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { getServerSession } from "next-auth";
 import "./globals.css";
 import { authOptions } from "@/lib/auth-options";
@@ -8,15 +8,19 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { PwaRegister } from "@/components/providers/pwa-register";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const dashboardDisplay = Barlow_Condensed({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+// Self-host the same Google Fonts so builds do not depend on remote CSS.
+const dashboardDisplay = localFont({
+  src: [
+    { path: "./fonts/barlowcondensed/BarlowCondensed-Medium.ttf", weight: "500" },
+    { path: "./fonts/barlowcondensed/BarlowCondensed-SemiBold.ttf", weight: "600" },
+    { path: "./fonts/barlowcondensed/BarlowCondensed-Bold.ttf", weight: "700" },
+  ],
   variable: "--font-dashboard-display",
 });
 
-const dashboardBody = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const dashboardBody = localFont({
+  src: "./fonts/ibmplexsans/IBMPlexSans.ttf",
+  weight: "400 600",
   variable: "--font-dashboard-body",
 });
 
