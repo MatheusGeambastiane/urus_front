@@ -13,6 +13,7 @@ import {
   RefreshCw,
   UserRound,
 } from "lucide-react";
+import { AppointmentConflictModal } from "./AppointmentConflictModal";
 import { Modal } from "@/components/ui/Modal";
 import { formatCurrency } from "@/src/features/shared/utils/money";
 import { capitalizeFirstLetter } from "@/src/features/shared/utils/string";
@@ -464,6 +465,14 @@ export function AppointmentDetailScreen({
           </section>
         </>
       ) : null}
+
+      <AppointmentConflictModal
+        conflicts={detailState.statusConflicts}
+        saving={appointmentStatusUpdating}
+        onClose={detailState.closeStatusConflict}
+        onConfirm={detailState.confirmStatusConflict}
+        backLabel="Voltar"
+      />
 
       <Modal
         open={showAppointmentCancelModal}
