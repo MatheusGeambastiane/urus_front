@@ -56,3 +56,18 @@ for (const scenario of [
     expect(writes).toEqual(scenario.conflict ? [patch, patch, { ...patch, confirm_overbooking: true }] : [patch]);
   });
 }
+
+test("Prévia isolada usa o detalhe sem consultar a API", async ({ page }) => {
+  const calls: string[] = [];
+  page.on("request", (req) => {
+    if (req.url().startsWith(mockApiUrl)) calls.push(req.url());
+  });
+  await page.goto("/preview/agenda/acoes");
+  await page.getByRole("button", { name: "Realizado", exact: true }).click();
+  await page.getByRole("button", { name: "Confirmar mesmo assim" }).click();
+  await expect(page.getByRole("button", { name: "Realizado", exact: true })).toHaveClass(/bg-white text-black/);
+  await page.getByLabel("Simular horário ocupado").uncheck();
+  await page.getByRole("button", { name: "Agendado", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Agendado", exact: true })).toHaveClass(/bg-white text-black/);
+  expect(calls).toEqual([]);
+});
