@@ -20,10 +20,14 @@ export async function mockRequests(request: APIRequestContext) {
 
 export async function login(page: Page) {
   await page.goto("/dashboard/login");
+  await submitCredentials(page);
+  await page.waitForURL(/\/dashboard\/(home)?$/);
+}
+
+export async function submitCredentials(page: Page) {
   await page.getByLabel("Email").fill("admin@teste.local");
   await page.locator('input[type="password"]').fill("SenhaE2E!123");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await page.waitForURL(/\/dashboard\/(home)?$/);
 }
 
 export async function openAppointmentForm(page: Page) {

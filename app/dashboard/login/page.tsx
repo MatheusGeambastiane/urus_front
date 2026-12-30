@@ -35,6 +35,8 @@ function DashboardLoginContent() {
     const result = await signIn("credentials", {
       email,
       password,
+      // NextAuth reads ?error from the callback URL even on a successful login.
+      callbackUrl: "/dashboard",
       redirect: false,
     });
 
