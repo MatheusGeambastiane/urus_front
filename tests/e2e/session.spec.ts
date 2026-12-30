@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { login, mockApiUrl, mockRequests, resetMockApi } from "./support/fixtures";
+import { login, mockApiUrl, mockRequests, resetMockApi, submitCredentials } from "./support/fixtures";
 
 const day = 86_400_000;
 async function configure(request: APIRequestContext, session: Record<string, unknown>) {
@@ -100,4 +100,39 @@ test("uma segunda recusa interrompe a recuperação sem repetir a rotação", as
   await expect(page.locator("p[role=alert]")).toContainText("Dados indisponíveis");
   expect(await refreshCount(request)).toBe(1);
   await expect(page.getByText("Panorama do mês")).toHaveCount(0);
+});
+
+test("novo login após SessionExpired substitui a sessão sem limpar cookies", async ({ page, request, context }) => {
+  const now = await start(page, request);
+  const sessionId = () => page.evaluate(async () => (await (await fetch("/api/auth/session")).json()).sessionId);
+  const original = await sessionId();
+  expect(original).toBeTruthy();
+  const later = now + 16 * 60_000;
+  const other = await context.newPage();
+  await other.goto("/dashboard/home");
+  await configure(request, { now: later, revoked: true });
+  await page.clock.setFixedTime(later);
+  await page.goto("/dashboard/financeiro");
+  await expect(page).toHaveURL(/login\?error=SessionExpired/);
+  await expect(page.locator("p[role=alert]")).toContainText("Sessão expirada");
+  await page.reload();
+  await configure(request, { revoked: false });
+  const callback = page.waitForResponse(r => r.url().endsWith("/api/auth/callback/credentials"));
+  await submitCredentials(page);
+  const response = await callback;
+  expect(response.status()).toBe(200);
+  const destination = new URL((await response.json()).url);
+  expect(destination.searchParams.get("error")).toBeNull();
+  await expect(page).toHaveURL(/\/dashboard\/home$/);
+  const renewed = await sessionId();
+  expect(renewed).toBeTruthy();
+  expect(renewed).not.toBe(original);
+  await page.reload();
+  // The other tab may already be on the public login page after the
+  // revocation broadcast. Reopen the protected route without signing in.
+  await other.goto("/dashboard/home");
+  for (const tab of [page, other]) {
+    await expect(tab.getByRole("status")).toContainText("Última atualização:");
+  }
+  expect(await refreshCount(request)).toBe(1);
 });
