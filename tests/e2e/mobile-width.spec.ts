@@ -12,7 +12,7 @@ async function checkWidth(page: Page, selector: string) {
       const issues = root.scrollWidth > root.clientWidth ? ["document"] : [];
       for (const node of document.querySelectorAll<HTMLElement>(scope)) {
         const box = node.getBoundingClientRect();
-        if (!box.width || !node.checkVisibility()) continue;
+        if (!box.width || !node.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
         if (box.left < -1 || box.right > root.clientWidth + 1 ||
             (node.clientWidth && node.scrollWidth > node.clientWidth + 1)) {
           issues.push(node.tagName + " " + node.innerText.slice(0, 35));
