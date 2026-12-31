@@ -9305,7 +9305,7 @@ const productUsageWatch = watchCreateService("productUsage") ?? [];
         </div>
 
         <section className="space-y-4 rounded-3xl border border-white/5 bg-[#0b0b0b] p-5 shadow-card lg:rounded-[32px] lg:border-[#e5e7eb]/12 lg:bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.018))] lg:p-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap gap-3 items-center justify-between">
             <h3 className="text-lg font-semibold">Estoque atualizado</h3>
             <div className="flex items-center gap-3 text-xs text-white/60">
               <label className="flex items-center gap-2">

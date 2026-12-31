@@ -73,7 +73,7 @@ function PaceGrid({ pace }: { pace: GoalPace }) {
     { label: "Por mês", value: pace.monthly_required },
   ];
   return (
-    <div className="grid grid-cols-3 gap-2.5">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2.5">
       {entries.map((entry) => (
         <div key={entry.label} className="rounded-[18px] border border-white/[0.07] bg-black/20 p-3">
           <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/35">{entry.label}</p>
@@ -91,7 +91,7 @@ function SourceSplit({ services, sales }: { services: string; sales: string }) {
   const serviceWidth = total > 0 ? (serviceValue / total) * 100 : 100;
   return (
     <div className="rounded-[20px] border border-white/[0.07] bg-black/15 p-4">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-1">
         <p className="text-[10px] font-semibold uppercase tracking-[0.19em] text-white/38">Composição necessária</p>
         <span className="text-[10px] text-white/32">Base: últimos 3 meses</span>
       </div>
@@ -99,7 +99,7 @@ function SourceSplit({ services, sales }: { services: string; sales: string }) {
         <span className="bg-sky-400" style={{ width: `${serviceWidth}%` }} />
         <span className="flex-1 bg-emerald-400" />
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+      <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3 text-xs">
         <div className="flex items-center gap-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-400/10 text-sky-300"><Scissors className="h-3.5 w-3.5" /></span>
           <div><p className="text-white/35">Serviços</p><strong className="text-white/80">{money(services)}</strong></div>
@@ -129,8 +129,8 @@ function GoalEditor({ label, initialValue, saving, onSave }: GoalEditorProps) {
   return (
     <form onSubmit={handleSubmit} className="rounded-[20px] border border-[#d8b873]/18 bg-[#d8b873]/[0.055] p-4">
       <label className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e6ca8c]/65">{label}</label>
-      <div className="mt-2 flex gap-2">
-        <div className="flex h-11 min-w-0 flex-1 items-center rounded-[14px] border border-white/10 bg-[#090909] px-3 focus-within:border-[#d8b873]/55">
+      <div className="mt-2 flex flex-wrap gap-2">
+        <div className="flex h-11 min-w-0 flex-[1_1_10rem] items-center rounded-[14px] border border-white/10 bg-[#090909] px-3 focus-within:border-[#d8b873]/55">
           <span className="mr-2 text-xs text-white/35">R$</span>
           <input
             type="number"
@@ -143,7 +143,7 @@ function GoalEditor({ label, initialValue, saving, onSave }: GoalEditorProps) {
             placeholder="0,00"
           />
         </div>
-        <button type="submit" disabled={saving} className="inline-flex h-11 items-center gap-2 rounded-[14px] bg-white px-4 text-xs font-semibold text-black transition hover:bg-[#ead39e] disabled:opacity-55">
+        <button type="submit" disabled={saving} className="inline-flex h-11 grow items-center justify-center gap-2 rounded-[14px] bg-white px-4 text-xs font-semibold text-black transition hover:bg-[#ead39e] disabled:opacity-55">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Salvar
         </button>
@@ -159,7 +159,7 @@ function VisibilitySwitch({ checked, disabled, onChange }: { checked: boolean; d
         <p className="text-xs font-semibold text-white/75">Exibir na página inicial</p>
         <p className="mt-0.5 text-[10px] text-white/32">Mostra o ritmo de hoje e da semana.</p>
       </div>
-      <button type="button" role="switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)} className={`relative h-6 w-11 rounded-full border transition ${checked ? "border-[#d8b873]/60 bg-[#d8b873]" : "border-white/15 bg-white/[0.06]"} disabled:cursor-not-allowed`}>
+      <button type="button" role="switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)} className={`relative h-6 w-11 shrink-0 rounded-full border transition ${checked ? "border-[#d8b873]/60 bg-[#d8b873]" : "border-white/15 bg-white/[0.06]"} disabled:cursor-not-allowed`}>
         <span className={`absolute top-0.5 h-4.5 w-4.5 rounded-full shadow-sm transition ${checked ? "left-[21px] bg-black" : "left-0.5 bg-white/65"}`} />
       </button>
     </div>
@@ -172,9 +172,9 @@ function RevenueGoalPanel({ projection }: { projection: RevenueProjection | null
   }
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
         <div><p className="text-[10px] uppercase tracking-[0.17em] text-white/35">Realizado</p><p className="mt-2 text-xl font-semibold text-white">{money(projection.actual)}</p></div>
-        <div className="text-right"><p className="text-[10px] uppercase tracking-[0.17em] text-white/35">Falta faturar</p><p className="mt-2 text-xl font-semibold text-[#ead39e]">{money(projection.pace.remaining)}</p></div>
+        <div className="sm:text-right"><p className="text-[10px] uppercase tracking-[0.17em] text-white/35">Falta faturar</p><p className="mt-2 text-xl font-semibold text-[#ead39e]">{money(projection.pace.remaining)}</p></div>
       </div>
       <Progress value={projection.progress_percent} />
       <PaceGrid pace={projection.pace} />
@@ -189,12 +189,12 @@ function RepassGoalPanel({ projection }: { projection: RepassProjection | null }
   }
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
         <div><p className="text-[10px] uppercase tracking-[0.17em] text-white/35">Repasse acumulado</p><p className="mt-2 text-xl font-semibold text-white">{money(projection.actual_repass)}</p></div>
-        <div className="text-right"><p className="text-[10px] uppercase tracking-[0.17em] text-white/35">Repasse restante</p><p className="mt-2 text-xl font-semibold text-[#ead39e]">{money(projection.remaining_repass)}</p></div>
+        <div className="sm:text-right"><p className="text-[10px] uppercase tracking-[0.17em] text-white/35">Repasse restante</p><p className="mt-2 text-xl font-semibold text-[#ead39e]">{money(projection.remaining_repass)}</p></div>
       </div>
       <Progress value={projection.progress_percent} />
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2.5">
         <div className="rounded-[18px] border border-white/[0.07] bg-black/20 p-3"><p className="text-[9px] uppercase tracking-[0.16em] text-white/35">Faturamento adicional</p><p className="mt-2 text-base font-semibold text-white">{money(projection.additional_revenue_needed)}</p></div>
         <div className="rounded-[18px] border border-white/[0.07] bg-black/20 p-3"><p className="text-[9px] uppercase tracking-[0.16em] text-white/35">Taxa efetiva de repasse</p><p className="mt-2 text-base font-semibold text-emerald-300">{percent(projection.effective_repass_rate)}</p></div>
       </div>
@@ -249,11 +249,11 @@ export function GoalsPage() {
 
   return (
     <DashboardShell activeTab="goals" profilePic={profilePic} userRole={userRole} desktopVariant="luxury">
-      <div className="flex flex-col gap-5 pb-32 [font-family:var(--font-dashboard-body)] lg:pb-8">
+      <div className="flex flex-col gap-5 wrap-anywhere pb-32 [font-family:var(--font-dashboard-body)] lg:pb-8">
         <header className="rounded-[24px] border border-white/8 bg-white/[0.025] p-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#d8b873]/10 text-[#e6ca8c]"><Target className="h-5 w-5" /></span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#d8b873]/10 text-[#e6ca8c]"><Target className="h-5 w-5" /></span>
               <div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">Objetivos</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Metas</h1></div>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
@@ -283,13 +283,13 @@ export function GoalsPage() {
           <Surface className="p-5 lg:p-6">
             <div className="mb-5 flex items-start justify-between gap-4">
               <div><p className="text-[10px] font-semibold uppercase tracking-[0.21em] text-white/35">Instituição</p><h2 className="mt-2 text-xl font-semibold text-white">Meta geral de faturamento</h2></div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#d8b873]/10 text-[#e6ca8c]"><Building2 className="h-5 w-5" /></span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#d8b873]/10 text-[#e6ca8c]"><Building2 className="h-5 w-5" /></span>
             </div>
-            <div className="grid gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
               <div className="space-y-3">
                 <GoalEditor key={`institution-${periodType}-${period}-${data.institution.revenue_goal?.goal.id ?? "new"}`} label={`Meta ${periodType === "monthly" ? "do mês" : "do ano"}`} initialValue={data.institution.revenue_goal?.goal.target_amount ?? ""} saving={saving} onSave={(value) => void persistGoal("institution_revenue", value, undefined, data.institution?.revenue_goal?.goal.show_on_home)} />
                 {periodType === "annual" ? <VisibilitySwitch checked={data.institution.revenue_goal?.goal.show_on_home ?? false} disabled={!data.institution.revenue_goal || saving} onChange={(checked) => void persistGoal("institution_revenue", data.institution?.revenue_goal?.goal.target_amount ?? "", undefined, checked)} /> : null}
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2.5">
                   <div className="rounded-[18px] border border-white/[0.07] bg-black/20 p-3"><p className="text-[9px] uppercase tracking-[0.16em] text-white/35">Serviços realizados</p><p className="mt-2 font-semibold text-sky-300">{money(data.institution.actual.services)}</p></div>
                   <div className="rounded-[18px] border border-white/[0.07] bg-black/20 p-3"><p className="text-[9px] uppercase tracking-[0.16em] text-white/35">Vendas realizadas</p><p className="mt-2 font-semibold text-emerald-300">{money(data.institution.actual.sales)}</p></div>
                 </div>
@@ -302,16 +302,16 @@ export function GoalsPage() {
         {data?.professionals.length ? (
           <Surface className="overflow-hidden">
             <div className="border-b border-white/[0.07] p-5 lg:flex lg:items-center lg:justify-between lg:px-6">
-              <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-400/10 text-sky-300">{isAdmin ? <UsersRound className="h-5 w-5" /> : <UserRound className="h-5 w-5" />}</span><div><p className="text-[10px] uppercase tracking-[0.2em] text-white/35">{isAdmin ? "Equipe" : "Minha jornada"}</p><h2 className="mt-1 text-xl font-semibold">{isAdmin ? "Desempenho profissional" : "Meta de repasse"}</h2></div></div>
+              <div className="flex items-center gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-400/10 text-sky-300">{isAdmin ? <UsersRound className="h-5 w-5" /> : <UserRound className="h-5 w-5" />}</span><div><p className="text-[10px] uppercase tracking-[0.2em] text-white/35">{isAdmin ? "Equipe" : "Minha jornada"}</p><h2 className="mt-1 text-xl font-semibold">{isAdmin ? "Desempenho profissional" : "Meta de repasse"}</h2></div></div>
               {isAdmin ? <select value={selectedProfessional?.professional.id ?? ""} onChange={(event) => setSelectedProfessionalId(Number(event.target.value))} className="mt-4 h-11 w-full rounded-[15px] border border-white/10 bg-[#0b0b0b] px-4 text-sm text-white outline-none focus:border-[#d8b873]/60 lg:mt-0 lg:w-64">{data.professionals.map((item) => <option key={item.professional.id} value={item.professional.id}>{item.professional.name}</option>)}</select> : null}
             </div>
             {selectedProfessional ? (
-              <div className="grid gap-5 p-5 lg:p-6 xl:grid-cols-[320px_minmax(0,1fr)]">
+              <div className="grid grid-cols-1 gap-5 p-5 lg:p-6 xl:grid-cols-[320px_minmax(0,1fr)]">
                 <div className="space-y-3">
                   <div className="rounded-[20px] border border-white/[0.07] bg-black/20 p-4">
                     <p className="text-lg font-semibold">{selectedProfessional.professional.name}</p>
                     <p className="mt-1 text-xs text-white/38">{selectedProfessional.professional.professional_type} · comissão de {selectedProfessional.professional.commission}%</p>
-                    <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-4"><span className="text-xs text-white/38">Faturamento no período</span><strong>{money(selectedProfessional.actual.total_revenue)}</strong></div>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4"><span className="text-xs text-white/38">Faturamento no período</span><strong>{money(selectedProfessional.actual.total_revenue)}</strong></div>
                   </div>
                   {isAdmin ? (
                     <GoalEditor key={`professional-${periodType}-${period}-${selectedProfessional.professional.id}-${selectedProfessional.revenue_goal?.goal.id ?? "new"}`} label="Meta de faturamento profissional" initialValue={selectedProfessional.revenue_goal?.goal.target_amount ?? ""} saving={saving} onSave={(value) => void persistGoal("professional_revenue", value, selectedProfessional.professional.id)} />
@@ -333,7 +333,7 @@ export function GoalsPage() {
                   ) : null}
                   {isAdmin && selectedProfessional.repass_goal ? (
                     <div className="mt-4 rounded-[20px] border border-emerald-400/10 bg-emerald-400/[0.035] p-4">
-                      <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2 text-sm font-semibold"><WalletCards className="h-4 w-4 text-emerald-300" /> Meta pessoal de repasse</div><strong className="text-emerald-300">{money(selectedProfessional.repass_goal.goal.target_amount)}</strong></div>
+                      <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2 text-sm font-semibold"><WalletCards className="h-4 w-4 text-emerald-300" /> Meta pessoal de repasse</div><strong className="text-emerald-300">{money(selectedProfessional.repass_goal.goal.target_amount)}</strong></div>
                       <p className="mt-2 text-xs text-white/38">Faturamento adicional estimado: {money(selectedProfessional.repass_goal.additional_revenue_needed)}</p>
                     </div>
                   ) : null}

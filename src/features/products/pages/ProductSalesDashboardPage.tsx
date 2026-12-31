@@ -185,7 +185,7 @@ export function ProductSalesDashboardPage() {
           ))}
         </section>
 
-        <section className="grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
+        <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.05fr_0.95fr]">
           <article className="rounded-[30px] border border-white/8 bg-[linear-gradient(160deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015))] p-5 shadow-card lg:p-6">
             <div className="flex items-center justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d8b873]/70">Composição</p><h2 className="mt-2 text-xl font-semibold">Vendas por tipo</h2></div><Boxes className="h-5 w-5 text-white/25" /></div>
             {typeData.length === 0 && !loading ? <div className="mt-5"><EmptyBlock>Nenhuma venda no período selecionado.</EmptyBlock></div> : (
@@ -199,7 +199,7 @@ export function ProductSalesDashboardPage() {
           <article className="rounded-[30px] border border-white/8 bg-[linear-gradient(160deg,rgba(255,255,255,0.05),rgba(255,255,255,0.015))] p-5 shadow-card lg:p-6">
             <div className="flex items-center justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d8b873]/70">Equipe</p><h2 className="mt-2 text-xl font-semibold">Quem mais vendeu</h2></div><UsersRound className="h-5 w-5 text-white/25" /></div>
             {sellerData.length === 0 && !loading ? <div className="mt-5"><EmptyBlock>Nenhum vendedor no período selecionado.</EmptyBlock></div> : (
-              <div className="mt-6 h-72"><ChartResponsiveContainer><BarChart data={sellerData} layout="vertical" margin={{ left: 4, right: 12 }}><CartesianGrid stroke="rgba(255,255,255,0.05)" horizontal={false} /><XAxis type="number" hide /><YAxis type="category" dataKey="name" width={92} tick={{ fill: "rgba(255,255,255,.55)", fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip formatter={(value: number) => money(value)} cursor={{ fill: "rgba(255,255,255,.03)" }} contentStyle={{ background: "#111", border: "1px solid #333", borderRadius: 14, color: "#fff" }} labelStyle={{ color: "#fff" }} itemStyle={{ color: "#fff" }} /><Bar dataKey="value" radius={[0, 7, 7, 0]} barSize={15}>{sellerData.map((seller, index) => <Cell key={`seller-${seller.user_id ?? seller.name}`} fill={chartColors[index % chartColors.length]} />)}</Bar></BarChart></ChartResponsiveContainer></div>
+              <div className="mt-6 overflow-x-auto"><div className="h-72 min-w-72"><ChartResponsiveContainer><BarChart data={sellerData} layout="vertical" margin={{ left: 4, right: 12 }}><CartesianGrid stroke="rgba(255,255,255,0.05)" horizontal={false} /><XAxis type="number" hide /><YAxis type="category" dataKey="name" width={92} tick={{ fill: "rgba(255,255,255,.55)", fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip formatter={(value: number) => money(value)} cursor={{ fill: "rgba(255,255,255,.03)" }} contentStyle={{ background: "#111", border: "1px solid #333", borderRadius: 14, color: "#fff" }} labelStyle={{ color: "#fff" }} itemStyle={{ color: "#fff" }} /><Bar dataKey="value" radius={[0, 7, 7, 0]} barSize={15}>{sellerData.map((seller, index) => <Cell key={`seller-${seller.user_id ?? seller.name}`} fill={chartColors[index % chartColors.length]} />)}</Bar></BarChart></ChartResponsiveContainer></div></div>
             )}
           </article>
         </section>

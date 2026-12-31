@@ -18,7 +18,7 @@ type HighlightsRowProps = {
 export function HighlightsRow({ loading, error, cards }: HighlightsRowProps) {
   if (loading) {
     return (
-      <section className="grid grid-cols-2 gap-3">
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {Array.from({ length: cards.length || 2 }).map((_, index) => (
           <div
             key={`highlight-loading-${index}`}
@@ -42,13 +42,13 @@ export function HighlightsRow({ loading, error, cards }: HighlightsRowProps) {
   }
 
   return (
-    <section className={`grid gap-3 ${cards.length > 1 ? "grid-cols-2" : ""}`}>
+    <section className={`grid gap-3 ${cards.length > 1 ? "grid-cols-1 md:grid-cols-2" : ""}`}>
       {cards.map((card, index) => {
         const Icon = index === 0 ? TrendingUp : Zap;
         return (
           <article
             key={`${card.title}-${card.label}`}
-            className="rounded-[26px] border border-white/8 bg-[#090909] p-5 shadow-card"
+            className="rounded-[26px] border border-white/8 bg-[#090909] p-5 wrap-anywhere shadow-card"
           >
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/40">

@@ -166,12 +166,12 @@ export function FinancesPage({ firstName }: Props) {
 
         <section className="relative overflow-hidden rounded-[30px] border border-white/10 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.06),transparent_32%),linear-gradient(180deg,#0b0b0b,#060606)] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.45)]">
           <div className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-full bg-white/[0.03] blur-3xl" />
-          <div className="relative z-10 flex items-start justify-between gap-4">
+          <div className="relative z-10 flex flex-col md:flex-row items-start justify-between gap-4">
             <div>
               <p className="text-xs font-medium uppercase tracking-[0.22em] text-white/45">Panorama do mês</p>
-              <div className="mt-4 flex items-end gap-2">
+              <div className="mt-4 flex flex-wrap items-end gap-2">
                 <span className="text-lg font-medium text-white/35">R$</span>
-                <span className="text-4xl font-medium tracking-tight text-emerald-300 sm:text-5xl">
+                <span className="text-[clamp(1.375rem,6.8vw,2.25rem)] font-medium tracking-tight text-emerald-300 sm:text-5xl">
                   {formatCurrency(finance.summary?.revenue ?? "0").replace(/^R\$\s?/, "")}
                 </span>
               </div>
@@ -187,7 +187,7 @@ export function FinancesPage({ firstName }: Props) {
                   {formatCurrency(revenueDifferencePreviousMonthPeriod ?? "0")}
                   <span className="ml-1 text-white/38">vs mesmo período anterior</span>
                   <span
-                    className={`pointer-events-none absolute left-0 top-full z-20 mt-2 w-max max-w-[260px] rounded-2xl border border-white/10 bg-[#111] px-3 py-2 text-xs text-white/75 shadow-xl transition ${
+                    className={`pointer-events-none absolute left-0 top-full z-20 mt-2 w-max max-w-[min(260px,100%)] rounded-2xl border border-white/10 bg-[#111] px-3 py-2 text-xs text-white/75 shadow-xl transition ${
                       showPreviousRevenueInfo ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                     }`}
                   >
@@ -225,7 +225,7 @@ export function FinancesPage({ firstName }: Props) {
                   <p className="mt-1 text-xs text-white/58">
                     Faixa provável: {formatCurrency(revenueForecast.lower_bound)} – {formatCurrency(revenueForecast.upper_bound)}
                   </p>
-                  <div className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 border-t border-white/[0.07] pt-3">
+                  <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-2 border-t border-white/[0.07] pt-3">
                     <div>
                       <p className="text-[10px] uppercase tracking-[0.13em] text-white/35">
                         Atendimentos possíveis
@@ -260,7 +260,7 @@ export function FinancesPage({ firstName }: Props) {
                 </span>
               </p>
             </div>
-            <div className="flex flex-col items-end gap-2">
+            <div className="flex flex-wrap items-center md:flex-col md:items-end gap-2">
               <button
                 type="button"
                 onClick={handleGenerateReport}
@@ -305,7 +305,7 @@ export function FinancesPage({ firstName }: Props) {
             <p className="text-xs uppercase tracking-[0.22em] text-white/40">Médias</p>
             <p className="mt-1 text-lg font-semibold">Indicadores do período</p>
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-3">
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="rounded-2xl border border-white/10 bg-black/15 p-3 sm:p-4">
               <p className="text-[11px] uppercase tracking-[0.18em] text-white/35">Ticket médio</p>
               <p className="mt-2 text-base font-semibold text-white sm:text-lg">
