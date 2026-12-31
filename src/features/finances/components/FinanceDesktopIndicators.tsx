@@ -82,18 +82,18 @@ export function FinanceDesktopIndicators({
           Mês selecionado
         </span>
       </div>
-      <div className="grid grid-cols-3 gap-4 xl:grid-cols-5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-4">
         {cards.map((card) => {
           const Icon = card.icon;
           const content = (
             <>
               <div className="pointer-events-none absolute right-0 top-0 h-24 w-24 rounded-full bg-white/[0.035] blur-2xl" />
-              <div className="relative flex items-start justify-between gap-4">
+              <div className="relative flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 text-left">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/40">
                     {card.title}
                   </p>
-                  <p className="mt-4 truncate text-3xl font-semibold tracking-tight text-white">
+                  <p className="mt-4 wrap-anywhere text-2xl font-semibold tracking-tight text-white">
                     {card.value}
                   </p>
                   <p className="mt-2 text-sm text-white/58">{card.label}</p>

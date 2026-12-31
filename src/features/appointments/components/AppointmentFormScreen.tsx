@@ -283,7 +283,7 @@ export function AppointmentFormScreen({ form, onBack }: AppointmentFormScreenPro
         </section>
 
         <section className="rounded-[28px] border border-white/8 bg-[#0b0b0b] p-5 shadow-[0_16px_50px_rgba(0,0,0,0.18)]">
-          <div className="mb-4 flex items-center justify-between gap-4">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.045] text-white/60">
                 <Scissors className="h-4.5 w-4.5" aria-hidden="true" />
@@ -392,7 +392,7 @@ export function AppointmentFormScreen({ form, onBack }: AppointmentFormScreenPro
         </section>
 
         <section className="rounded-[28px] border border-white/8 bg-[#0b0b0b] p-5 shadow-[0_16px_50px_rgba(0,0,0,0.18)]">
-          <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.045] text-white/60">
                 <UserRound className="h-4.5 w-4.5" aria-hidden="true" />
@@ -417,13 +417,13 @@ export function AppointmentFormScreen({ form, onBack }: AppointmentFormScreenPro
               onClick={() => form.setShowClientPickerModal(true)}
               className="group flex min-w-0 flex-1 items-center justify-between rounded-[22px] border border-white/8 bg-white/[0.025] p-3 text-left transition hover:border-white/18 hover:bg-white/[0.045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/[0.06] text-white/55 transition group-hover:bg-white/10 group-hover:text-white">
                   <UserRound className="h-4.5 w-4.5" />
                 </div>
                 <div>
-                  <p className="truncate text-sm font-semibold text-white">{clientName}</p>
-                  <p className="mt-1 truncate text-xs text-white/40">
+                  <p className="wrap-anywhere text-sm font-semibold text-white">{clientName}</p>
+                  <p className="mt-1 wrap-anywhere text-xs text-white/40">
                     {form.selectedClient?.email ?? "Buscar cliente pelo nome"}
                   </p>
                 </div>
@@ -443,7 +443,7 @@ export function AppointmentFormScreen({ form, onBack }: AppointmentFormScreenPro
         </section>
 
         <section className="rounded-[28px] border border-white/8 bg-[#0b0b0b] p-5 shadow-[0_16px_50px_rgba(0,0,0,0.18)]">
-          <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.045] text-white/60">
                 <UsersRound className="h-4.5 w-4.5" aria-hidden="true" />
@@ -472,12 +472,12 @@ export function AppointmentFormScreen({ form, onBack }: AppointmentFormScreenPro
                     onClick={() => form.handleOpenProfessionalPicker(slot.id)}
                     className="group flex min-w-0 flex-1 items-center justify-between rounded-[22px] border border-white/8 bg-white/[0.025] p-3 text-left transition hover:border-white/18 hover:bg-white/[0.045] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/[0.06] text-white/55 transition group-hover:bg-white/10 group-hover:text-white">
                         <UserRound className="h-4.5 w-4.5" />
                       </div>
                       <div>
-                        <p className="truncate text-sm font-semibold text-white">{slotLabel}</p>
+                        <p className="wrap-anywhere text-sm font-semibold text-white">{slotLabel}</p>
                         <p className="mt-1 text-xs text-white/40">{`Profissional ${index + 1}`}</p>
                       </div>
                     </div>
@@ -511,7 +511,7 @@ export function AppointmentFormScreen({ form, onBack }: AppointmentFormScreenPro
         <section className="relative isolate overflow-hidden rounded-[32px] border border-white/10 bg-[linear-gradient(145deg,#111111_0%,#0b0b0b_48%,#080808_100%)] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.28)] sm:p-6">
           <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-52 w-52 rounded-full bg-white/[0.05] blur-3xl" />
 
-          <div className="mb-5 flex items-start justify-between gap-4">
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] text-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
                 <BadgeDollarSign className="h-5 w-5" aria-hidden="true" />
@@ -563,7 +563,7 @@ export function AppointmentFormScreen({ form, onBack }: AppointmentFormScreenPro
           <div className="mt-5 space-y-3">
             <fieldset>
               <legend className="mb-2 text-xs font-medium text-white/50">Tipo de desconto</legend>
-              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tipo de desconto">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-2" role="radiogroup" aria-label="Tipo de desconto">
                 {discountTypeOptions.map((option) => {
                   const Icon = option.icon;
                   const isActive = option.value === form.discountType;
@@ -814,14 +814,14 @@ export function AppointmentFormScreen({ form, onBack }: AppointmentFormScreenPro
               <h2 className="mt-1 text-lg font-semibold tracking-tight text-white">Resumo</h2>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 text-sm">
+          <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 text-sm">
             <div className="rounded-2xl border border-white/7 bg-white/[0.025] p-3">
               <p className="text-[10px] uppercase tracking-[0.14em] text-white/30">Profissional</p>
-              <p className="mt-1.5 truncate font-semibold text-white">{professionalName}</p>
+              <p className="mt-1.5 wrap-anywhere font-semibold text-white">{professionalName}</p>
             </div>
             <div className="rounded-2xl border border-white/7 bg-white/[0.025] p-3">
               <p className="text-[10px] uppercase tracking-[0.14em] text-white/30">Data e hora</p>
-              <p className="mt-1.5 truncate font-semibold text-white">{appointmentDateTimeLabel}</p>
+              <p className="mt-1.5 wrap-anywhere font-semibold text-white">{appointmentDateTimeLabel}</p>
             </div>
             <div className="rounded-2xl border border-white/7 bg-white/[0.025] p-3">
               <p className="text-[10px] uppercase tracking-[0.14em] text-white/30">Status</p>
@@ -829,7 +829,7 @@ export function AppointmentFormScreen({ form, onBack }: AppointmentFormScreenPro
             </div>
             <div className="rounded-2xl border border-white/7 bg-white/[0.025] p-3">
               <p className="text-[10px] uppercase tracking-[0.14em] text-white/30">Pagamento</p>
-              <p className="mt-1.5 truncate font-semibold text-white">{paymentLabel}</p>
+              <p className="mt-1.5 wrap-anywhere font-semibold text-white">{paymentLabel}</p>
             </div>
           </div>
           <div className="mt-4 space-y-2 text-sm text-white/80">

@@ -26,7 +26,7 @@ export function FinanceSummaryCards({
   onSalesClick,
 }: FinanceSummaryCardsProps) {
   return (
-    <section className="grid grid-cols-2 gap-3">
+    <section className="grid grid-cols-1 md:grid-cols-2 gap-3">
       {cards.map((card) => {
         const Icon = card.icon;
         const value = summary?.[card.key] ?? 0;

@@ -129,8 +129,8 @@ export function RepasseAnalyticsPanel({
       <section className="relative overflow-hidden rounded-[32px] border border-white/12 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.12),transparent_35%),linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))] p-5 shadow-[0_20px_70px_rgba(0,0,0,0.28)] backdrop-blur-xl text-white">
         <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-cyan-300/10 blur-3xl" />
         <div className="pointer-events-none absolute -left-10 bottom-0 h-28 w-28 rounded-full bg-emerald-300/10 blur-3xl" />
-        <div className="relative space-y-4">
-          <div className="flex items-start justify-between gap-4">
+        <div className="relative space-y-4 wrap-anywhere">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="text-xs uppercase tracking-[0.22em] text-white/45">Visão do profissional</p>
               <p className="mt-2 text-2xl font-medium tracking-tight">{analytics.professional.name}</p>
@@ -141,7 +141,7 @@ export function RepasseAnalyticsPanel({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <article className="rounded-[24px] border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md">
               <p className="text-[11px] uppercase tracking-[0.18em] text-white/40">Total a receber</p>
               <p className={`mt-3 text-2xl font-semibold tracking-tight sm:text-3xl ${repassIsNegative ? "text-rose-300" : "text-emerald-300"}`}>
@@ -184,15 +184,15 @@ export function RepasseAnalyticsPanel({
               <p className="mt-2 text-xs text-white/58">Faturamento médio por dia</p>
             </article>
 
-            <article className="col-span-2 rounded-[24px] border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md">
-              <div className="flex items-start justify-between gap-4">
+            <article className="md:col-span-2 rounded-[24px] border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="text-[11px] uppercase tracking-[0.18em] text-white/40">Total gerado</p>
                   <p className="mt-3 text-2xl font-semibold text-emerald-300 sm:text-3xl">
                     {formatCurrency(totalGeneratedRevenue.toFixed(2))}
                   </p>
                 </div>
-                <div className="min-w-[10rem] space-y-2 text-right text-sm">
+                <div className="space-y-2 md:min-w-[10rem] md:text-right text-sm">
                   <div>
                     <p className="text-white/50">Serviços</p>
                     <p className="font-semibold text-white">{formatCurrency(serviceRevenue.toFixed(2))}</p>
@@ -303,7 +303,7 @@ export function RepasseAnalyticsPanel({
         </div>
       </section>
 
-      <fieldset className="space-y-4 rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-5 shadow-card backdrop-blur-md">
+      <fieldset className="min-w-0 space-y-4 rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-5 shadow-card backdrop-blur-md">
         <legend className="px-2 text-xs uppercase tracking-wide text-white/50">Serviços realizados</legend>
         <div className="flex items-center justify-between text-sm text-white/70">
           <p>Total do período</p>
@@ -314,22 +314,24 @@ export function RepasseAnalyticsPanel({
             Nenhum serviço encontrado para o período.
           </p>
         ) : (
-          <div className="h-64">
-            <ChartResponsiveContainer>
-              <BarChart data={servicesBreakdown}>
-                <XAxis dataKey="service_name" tick={{ fill: "#A1A1AA", fontSize: 12 }} />
-                <YAxis tick={{ fill: "#A1A1AA", fontSize: 12 }} />
-                <Tooltip
-                  formatter={(value: number) => `${value} serviços`}
-                  contentStyle={{ backgroundColor: "#111", borderRadius: 12, border: "1px solid #333" }}
-                />
-                <Bar dataKey="total" radius={[8, 8, 0, 0]}>
-                  {servicesBreakdown.map((item, index) => (
-                    <Cell key={item.service_id} fill={pieChartColors[index % pieChartColors.length]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ChartResponsiveContainer>
+          <div className="overflow-x-auto">
+            <div className="h-64 min-w-72">
+              <ChartResponsiveContainer>
+                <BarChart data={servicesBreakdown}>
+                  <XAxis dataKey="service_name" tick={{ fill: "#A1A1AA", fontSize: 12 }} />
+                  <YAxis tick={{ fill: "#A1A1AA", fontSize: 12 }} />
+                  <Tooltip
+                    formatter={(value: number) => `${value} serviços`}
+                    contentStyle={{ backgroundColor: "#111", borderRadius: 12, border: "1px solid #333" }}
+                  />
+                  <Bar dataKey="total" radius={[8, 8, 0, 0]}>
+                    {servicesBreakdown.map((item, index) => (
+                      <Cell key={item.service_id} fill={pieChartColors[index % pieChartColors.length]} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ChartResponsiveContainer>
+            </div>
           </div>
         )}
       </fieldset>

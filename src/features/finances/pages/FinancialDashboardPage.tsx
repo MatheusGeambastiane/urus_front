@@ -213,9 +213,9 @@ export function FinancialDashboardPage() {
           {profitCards.map(({ label, revenue, profit, icon: Icon, note }) => (
             <article key={label} className="rounded-[28px] border border-white/8 bg-white/[0.025] p-5">
               <div className="flex items-center justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">Resultado por origem</p><h2 className="mt-2 text-lg font-semibold">{label}</h2></div><Icon className="h-5 w-5 text-white/25" /></div>
-              <div className="mt-5 grid grid-cols-2 gap-4">
+              <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div><p className="text-xs text-white/38">Faturamento bruto</p><p className="mt-1 text-xl font-semibold text-white">{loading ? "—" : money(revenue)}</p></div>
-                <div className="border-l border-white/8 pl-4"><p className="text-xs text-white/38">Lucro</p><p className={`mt-1 text-xl font-semibold ${Number(profit) >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{loading ? "—" : money(profit)}</p></div>
+                <div className="md:border-l border-white/8 md:pl-4"><p className="text-xs text-white/38">Lucro</p><p className={`mt-1 text-xl font-semibold ${Number(profit) >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{loading ? "—" : money(profit)}</p></div>
               </div>
               <p className="mt-4 text-[11px] text-white/32">{note}</p>
             </article>
@@ -252,7 +252,7 @@ export function FinancialDashboardPage() {
             <div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-200/55">Meios de pagamento</p><h2 className="mt-2 text-lg font-semibold">Faturamento após taxas</h2></div>
             <button type="button" onClick={() => setFeesModalOpen(true)} disabled={paymentFeeSettings.loading} className="inline-flex h-10 items-center gap-2 rounded-2xl border border-white/10 px-3 text-xs font-semibold text-white/65 transition hover:border-white/25 hover:text-white disabled:opacity-40"><Settings2 className="h-4 w-4" /> Configurar taxas</button>
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3 xl:grid-cols-4">
             {data?.payment_methods.map((method) => (
               <article key={method.payment_method} className="rounded-[20px] border border-white/[0.07] bg-black/15 p-4">
                 <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold text-white/82">{method.label}</p><span className="rounded-full bg-white/[0.055] px-2 py-1 text-[10px] font-semibold text-white/48">{Number(method.rate).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%</span></div>
@@ -263,7 +263,7 @@ export function FinancialDashboardPage() {
           </div>
         </section>
 
-        <section className="grid gap-5 xl:grid-cols-[0.78fr_1.22fr]">
+        <section className="grid grid-cols-1 gap-5 xl:grid-cols-[0.78fr_1.22fr]">
           <article className="rounded-[28px] border border-white/8 bg-[linear-gradient(160deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012))] p-5 lg:p-6">
             <div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-rose-200/55">Custos</p><h2 className="mt-2 text-lg font-semibold">Composição do período</h2></div>
             <div className="mt-6 space-y-4">
@@ -279,7 +279,7 @@ export function FinancialDashboardPage() {
           <article className="rounded-[28px] border border-white/8 bg-[linear-gradient(160deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012))] p-5 lg:p-6">
             <div className="flex items-center justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-sky-200/55">Equipe</p><h2 className="mt-2 text-lg font-semibold">Faturamento por barbeiro</h2></div><UsersRound className="h-5 w-5 text-white/25" /></div>
             {!loading && professionalChart.length === 0 ? <div className="mt-6 flex h-64 items-center justify-center rounded-2xl border border-dashed border-white/10 text-sm text-white/40">Nenhum faturamento no período.</div> : (
-              <div className="mt-4 h-72"><ChartResponsiveContainer><BarChart data={professionalChart} layout="vertical" margin={{ left: 10, right: 12 }}><CartesianGrid stroke="rgba(255,255,255,.05)" horizontal={false} /><XAxis type="number" hide /><YAxis type="category" dataKey="name" width={105} tick={{ fill: "rgba(255,255,255,.58)", fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip formatter={(value: number, name: string) => [money(value), name === "services" ? "Serviços" : "Produtos"]} contentStyle={{ background: "#111", border: "1px solid #333", borderRadius: 14, color: "#fff" }} labelStyle={{ color: "#fff" }} itemStyle={{ color: "#fff" }} cursor={{ fill: "rgba(255,255,255,.025)" }} /><Legend formatter={(value) => value === "services" ? "Serviços" : "Produtos"} wrapperStyle={{ color: "rgba(255,255,255,.65)", fontSize: 12 }} /><Bar dataKey="services" stackId="revenue" fill="#38bdf8" radius={[6, 0, 0, 6]} barSize={18} /><Bar dataKey="products" stackId="revenue" fill="#a78bfa" radius={[0, 6, 6, 0]} barSize={18} /></BarChart></ChartResponsiveContainer></div>
+              <div className="mt-4 overflow-x-auto"><div className="h-72 min-w-72"><ChartResponsiveContainer><BarChart data={professionalChart} layout="vertical" margin={{ left: 10, right: 12 }}><CartesianGrid stroke="rgba(255,255,255,.05)" horizontal={false} /><XAxis type="number" hide /><YAxis type="category" dataKey="name" width={105} tick={{ fill: "rgba(255,255,255,.58)", fontSize: 11 }} axisLine={false} tickLine={false} /><Tooltip formatter={(value: number, name: string) => [money(value), name === "services" ? "Serviços" : "Produtos"]} contentStyle={{ background: "#111", border: "1px solid #333", borderRadius: 14, color: "#fff" }} labelStyle={{ color: "#fff" }} itemStyle={{ color: "#fff" }} cursor={{ fill: "rgba(255,255,255,.025)" }} /><Legend formatter={(value) => value === "services" ? "Serviços" : "Produtos"} wrapperStyle={{ color: "rgba(255,255,255,.65)", fontSize: 12 }} /><Bar dataKey="services" stackId="revenue" fill="#38bdf8" radius={[6, 0, 0, 6]} barSize={18} /><Bar dataKey="products" stackId="revenue" fill="#a78bfa" radius={[0, 6, 6, 0]} barSize={18} /></BarChart></ChartResponsiveContainer></div></div>
             )}
           </article>
         </section>

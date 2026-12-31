@@ -723,14 +723,14 @@ export function CreateProfessionalIntervalPage() {
                     className="group relative flex min-h-64 flex-col overflow-hidden rounded-[22px] border border-white/10 bg-[linear-gradient(155deg,rgba(255,255,255,0.065),rgba(255,255,255,0.018)_48%,rgba(255,255,255,0.035))] p-5 transition duration-300 hover:-translate-y-0.5 hover:border-white/25 hover:shadow-[0_20px_40px_rgba(0,0,0,0.28)] sm:p-6"
                   >
                     <div className="absolute inset-y-6 left-0 w-0.5 rounded-r-full bg-white/45 transition group-hover:bg-white/80" />
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-xs font-semibold tracking-wider text-white/90">
                           {getInitials(interval.professional_name)}
                         </span>
                         <div className="min-w-0">
                           <p className="text-[10px] font-medium uppercase tracking-[0.15em] text-white/40">Profissional</p>
-                          <h3 className="truncate text-sm font-semibold text-white sm:text-base" title={interval.professional_name}>{interval.professional_name}</h3>
+                          <h3 className="wrap-anywhere text-sm font-semibold text-white sm:text-base" title={interval.professional_name}>{interval.professional_name}</h3>
                         </div>
                       </div>
                       <span className="shrink-0 rounded-full border border-white/12 bg-white/[0.065] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.13em] text-white/65">
